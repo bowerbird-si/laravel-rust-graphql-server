@@ -163,6 +163,7 @@ const LIMIT: &str = "Request limit exceeded.";
 pub struct Schema {
     hooks: Hooks,
     execution_budget: usize,
+    introspection_budget: usize,
     parsed: types::Schema,
     resolvers: HashMap<String, Resolver>,
     scalars: HashMap<String, Scalar>,
@@ -435,6 +436,7 @@ impl Builder {
         Ok(Schema {
             hooks: self.hooks,
             execution_budget: 1_000_000,
+            introspection_budget: 2_000_000,
             parsed,
             resolvers: self.resolvers,
             scalars: self.scalars,
@@ -478,6 +480,14 @@ impl Schema {
             return Err("execution_budget must be positive".into());
         }
         self.execution_budget = n;
+        Ok(self)
+    }
+    /// Set a separate work allowance for introspection.
+    pub fn introspection_budget(mut self, n: usize) -> Result<Self, String> {
+        if n == 0 {
+            return Err("introspection_budget must be positive".into());
+        }
+        self.introspection_budget = n;
         Ok(self)
     }
     /// Allow __type and __schema. The Laravel adapter turns them off by default.

@@ -60,6 +60,12 @@ pub struct SchemaConfig {
     pub max_batch_size: usize,
     /// Per-operation work allowance.
     pub execution_budget: usize,
+    /// Separate introspection allowance.
+    pub introspection_budget: usize,
+    /// Total uploaded bytes.
+    pub max_upload_bytes: usize,
+    /// File parts per request, from one to ten.
+    pub max_upload_files: usize,
     /// Static response headers.
     pub headers: BTreeMap<String, String>,
     /// Pretty print the JSON response.
@@ -91,6 +97,9 @@ impl Default for SchemaConfig {
             method: vec!["POST".into()],
             max_batch_size: 10,
             execution_budget: 1_000_000,
+            introspection_budget: 2_000_000,
+            max_upload_bytes: 2 << 20,
+            max_upload_files: 10,
             headers: Default::default(),
             pretty_json: false,
             csrf_guard: false,
@@ -412,11 +421,15 @@ impl GraphQL {
                 });
             }
         }
+        if c.max_upload_bytes == 0 || !(1..=10).contains(&c.max_upload_files) {
+            return Err("Expected positive max_upload_bytes and max_upload_files in 1..10".into());
+        }
         let schema = builder
             .reject_unused(c.reject_unused_variables)
             .build()?
             .limits(c.query_max_depth, c.query_max_complexity)?
             .execution_budget(c.execution_budget)?
+            .introspection_budget(c.introspection_budget)?
             .introspection(c.introspection);
         let mut server = Server::new(schema)
             .batch(c.batch)
@@ -494,13 +507,15 @@ impl GraphQL {
             }
             let server = entry.server.clone();
             let guard = c.csrf_guard;
+            let bytes = c.max_upload_bytes;
+            let count = c.max_upload_files;
             let mut handler: Handler = Arc::new(move |context| {
                 let server = server.clone();
                 Box::pin(async move {
                     if guard && let Some(message) = csrf_guard(&context.request) {
                         return json!({"message":message});
                     }
-                    serve(&server, context).await
+                    serve(&server, context, bytes, count).await
                 })
             });
             for mw in entry.bindings.execution.iter().rev() {
@@ -616,7 +631,16 @@ pub fn config() -> SchemaConfig {
     Ok(path)
 }
 
-pub(crate) async fn serve(server: &Server, context: RequestContext) -> Value {
+pub(crate) async fn serve(server: &Server, context: RequestContext, bytes: usize, count: usize) -> Value {
+    if context.request.method() == Method::POST
+        && context
+            .request
+            .header("content-type")
+            .and_then(|v| v.split(';').next())
+            .is_some_and(|s| s.trim().eq_ignore_ascii_case("multipart/form-data"))
+    {
+        return crate::multipart(server, context, bytes, count).await;
+    }
     let req = &context.request;
     let data = if req.method() == Method::GET {
         req.uri().query().unwrap_or_default().as_bytes()

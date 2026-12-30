@@ -354,3 +354,43 @@ fn batch_work() {
     assert_eq!(out[0]["data"]["x"], 1);
     assert!(out[4].to_string().contains("execution_budget"));
 }
+
+#[test]
+fn introspection_allowance() {
+    use std::fmt::Write;
+    let mut sdl = "type Query{x:Int t:T0} ".to_owned();
+    for i in 0..500 {
+        write!(sdl, r#""Application model {i}" type T{i}{{"#).unwrap();
+        for j in 0..12 {
+            write!(
+                sdl,
+                r#""Describes field {j}." f{j}(a:Int=1 b:[Int!]):[T{}!]! "#,
+                (i * 7 + j) % 500
+            )
+            .unwrap();
+        }
+        sdl.push_str("} ");
+    }
+    let schema = Schema::new(&sdl).unwrap();
+    let out = schema.execute(Request::new(include_str!(
+        "../../../tests/reference/introspection.graphql"
+    )));
+    assert!(out["errors"].is_null(), "{}", out["errors"]);
+    let schema = Builder::default()
+        .sdl("type Query{x:Int}")
+        .resolve("Query.x", |_| Ok(json!(1)))
+        .build()
+        .unwrap()
+        .introspection_budget(1)
+        .unwrap();
+    let out = Server::new(schema).batch(true).handle(
+        "POST",
+        "application/json",
+        br#"[{"query":"{__schema{queryType{name}}}"},{"query":"{x}"}]"#,
+    );
+    assert!(
+        out[0].to_string().contains("introspection_budget") && out[0].to_string().contains("whole batch"),
+        "{out}"
+    );
+    assert_eq!(out[1]["data"]["x"], 1);
+}

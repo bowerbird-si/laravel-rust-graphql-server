@@ -26,7 +26,7 @@ pub fn register(router: &mut Router, path: &str, server: Server) {
     let server = Arc::new(server);
     router.post(path, move |request: HttpRequest| {
         let server = server.clone();
-        async move { Json(provider::serve(&server, provider::RequestContext::new(request)).await) }
+        async move { Json(provider::serve(&server, provider::RequestContext::new(request),2<<20,10).await) }
     });
 }
 
@@ -74,8 +74,9 @@ pub fn pagination(item: &str) -> String {
  type {item}CursorPagination {{ data: [{item}!]! per_page: Int! previous_cursor: String next_cursor: String }}")
 }
 
-/// Multipart fields for a single upload in part zero. Laravel validates the file size.
+/// Laravel fields for the GraphQL multipart request specification.
 #[derive(serde::Deserialize, laravel::validation::Validate)]
+#[serde(deny_unknown_fields)]
 #[validate(anyone)]
 pub struct UploadForm {
     #[validate(required)]
@@ -83,45 +84,122 @@ pub struct UploadForm {
     #[validate(required)]
     map: String,
     #[serde(rename = "0")]
-    #[validate(required, max_kilobytes(2048))]
-    file: laravel::http::UploadedFile,
+    file0: Option<laravel::http::UploadedFile>,
+    #[serde(rename = "1")]
+    file1: Option<laravel::http::UploadedFile>,
+    #[serde(rename = "2")]
+    file2: Option<laravel::http::UploadedFile>,
+    #[serde(rename = "3")]
+    file3: Option<laravel::http::UploadedFile>,
+    #[serde(rename = "4")]
+    file4: Option<laravel::http::UploadedFile>,
+    #[serde(rename = "5")]
+    file5: Option<laravel::http::UploadedFile>,
+    #[serde(rename = "6")]
+    file6: Option<laravel::http::UploadedFile>,
+    #[serde(rename = "7")]
+    file7: Option<laravel::http::UploadedFile>,
+    #[serde(rename = "8")]
+    file8: Option<laravel::http::UploadedFile>,
+    #[serde(rename = "9")]
+    file9: Option<laravel::http::UploadedFile>,
 }
 
-/// Request context set by [upload_route]. Check the variable before using the file.
+/// The first mapped part and a lookup for every file in this operation.
 pub struct Upload {
-    /// Variable name without the dollar sign.
+    /// First variable path, without the variables prefix.
     pub variable: String,
-    /// Temporary file managed by the Laravel request.
+    /// First uploaded file for single-file resolvers.
     pub file: laravel::http::UploadedFile,
+    files: std::collections::HashMap<String, laravel::http::UploadedFile>,
 }
-fn upload_request(operations: &str, map: &str) -> Option<(Request, String)> {
-    if operations.len() > 262144 || map.len() > 4096 {
+impl Upload {
+    /// Resolve a coerced argument or nested input value to the corresponding file.
+    pub fn get(&self, argument: &Value) -> Option<&laravel::http::UploadedFile> {
+        self.files.get(argument.as_str()?)
+    }
+}
+
+fn bind_upload(vars: &mut Value, path: &str, token: &str) -> Option<()> {
+    let mut target = vars;
+    for key in path.strip_prefix("variables.")?.split('.') {
+        if key.is_empty() {
+            return None;
+        }
+        target = match target {
+            Value::Object(o) => o.get_mut(key)?,
+            Value::Array(a) => {
+                let i = key.parse::<usize>().ok()?;
+                if i.to_string() != key {
+                    return None;
+                }
+                a.get_mut(i)?
+            }
+            _ => return None,
+        };
+    }
+    if !target.is_null() {
         return None;
     }
-    let mut req: Request = serde_json::from_str(operations).ok()?;
-    let mapping: Value = serde_json::from_str(map).ok()?;
-    if mapping.as_object()?.len() != 1 {
-        return None;
-    }
-    let [path] = mapping["0"].as_array()?.as_slice() else {
-        return None;
-    };
-    let name = path.as_str()?.strip_prefix("variables.")?;
-    if name.contains('.') || !req.variables.get(name)?.is_null() {
-        return None;
-    }
-    req.variables[name] = json!(name);
-    Some((req, name.into()))
+    *target = json!(token);
+    Some(())
 }
 
 impl UploadForm {
-    fn operation(self) -> Option<Request> {
-        let (req, variable) = upload_request(&self.operations, &self.map)?;
+    fn operation(self, bytes: usize, count: usize) -> Option<Request> {
+        if self.operations.len() > 262144 || self.map.len() > 4096 {
+            return None;
+        }
+        let mut req: Request = serde_json::from_str(&self.operations).ok()?;
+        let mut mapping: std::collections::BTreeMap<String, Vec<String>> =
+            serde_json::from_str(&self.map).ok()?;
+        if mapping.is_empty() || mapping.len() > count {
+            return None;
+        }
+        let mut available = bytes.checked_sub(self.operations.len() + self.map.len())?;
+        let mut files = std::collections::HashMap::new();
+        let mut first = None;
+        for (index, file) in [
+            self.file0, self.file1, self.file2, self.file3, self.file4, self.file5, self.file6, self.file7,
+            self.file8, self.file9,
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let Some(file) = file else { continue };
+            available = available.checked_sub(usize::try_from(file.size()).ok()?)?;
+            let paths = mapping.remove(&index.to_string())?;
+            let variable = paths.first()?.strip_prefix("variables.")?;
+            first.get_or_insert_with(|| (variable.to_owned(), file.clone()));
+            let token = laravel::str::random(32);
+            for path in paths {
+                bind_upload(&mut req.variables, &path, &token)?
+            }
+            files.insert(token, file);
+        }
+        if !mapping.is_empty() {
+            return None;
+        }
+        let (variable, file) = first?;
         Some(req.context(Upload {
             variable,
-            file: self.file,
+            file,
+            files,
         }))
     }
+}
+pub(crate) async fn multipart(
+    server: &Server,
+    ctx: provider::RequestContext,
+    bytes: usize,
+    count: usize,
+) -> Value {
+    if let Ok(form) = ctx.request.validate::<UploadForm>().await
+        && let Some(req) = form.operation(bytes, count)
+    {
+        return server.post_operation(req.extra_context(ctx)).await;
+    }
+    json!({"errors":[{"message":"Invalid upload."}]})
 }
 
 /// Register a separate multipart route. Read the file with `field.context::<Upload>()`.
@@ -136,49 +214,43 @@ pub fn upload_route_with(
     schema: Schema,
     middleware: Vec<provider::Middleware>,
 ) {
-    use laravel::validation::ValidRequest;
-    let schema = Arc::new(schema.introspection(false));
-    router.post(path, move |input: ValidRequest<UploadForm>| {
-        let schema = schema.clone();
-        let middleware = middleware.clone();
-        async move {
-            let (form, request) = input.into_parts();
-            let operation = std::sync::Mutex::new(form.operation());
-            let mut run: provider::Handler = Arc::new(move |ctx| {
-                let schema = schema.clone();
-                let req = operation.lock().ok().and_then(|mut slot| slot.take());
-                Box::pin(async move {
-                    match req {
-                        Some(req) => schema.execute_async(req.extra_context(ctx)).await,
-                        None => json!({"errors":[{"message":"Invalid upload."}]}),
-                    }
-                })
-            });
-            for layer in middleware.into_iter().rev() {
-                run = layer(run)
-            }
-            Json(run(provider::RequestContext::new(request)).await)
-        }
+    let server = Arc::new(Server::new(schema.introspection(false)));
+    let mut run: provider::Handler = Arc::new(move |ctx| {
+        let server = server.clone();
+        Box::pin(async move { multipart(&server, ctx, 2 << 20, 10).await })
+    });
+    for layer in middleware.into_iter().rev() {
+        run = layer(run)
+    }
+    router.post(path, move |request: HttpRequest| {
+        let run = run.clone();
+        async move { Json(run(provider::RequestContext::new(request)).await) }
     });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
     #[test]
     fn upload_mapping() {
-        let operations = r#"{"query":"mutation($file:Upload!){send(file:$file)}","variables":{"file":null}}"#;
-        let (req, name) = upload_request(operations, r#"{"0":["variables.file"]}"#).unwrap();
-        assert_eq!(name, "file");
-        assert_eq!(req.variables["file"], name);
-        for mapping in [
-            r#"{"0":["variables.other"]}"#,
-            r#"{"0":["variables.file","variables.file"]}"#,
-            r#"{"0":["variables.file.data"]}"#,
+        let mut vars = json!({"x":[null,{"file":null}],"y":1});
+        for path in [
+            "x.00",
+            "x.+0",
+            "x.-1",
+            "x.2",
+            "x.1",
+            "x.1.missing",
+            "x.0.file",
+            "y",
+            "",
         ] {
-            assert!(upload_request(operations, mapping).is_none());
+            assert!(bind_upload(&mut vars, &format!("variables.{path}"), "a").is_none())
         }
-        assert!(upload_request(&operations.replace("null", "1"), r#"{"0":["variables.file"]}"#).is_none());
+        for path in ["variables.x.0", "variables.x.1.file"] {
+            assert!(bind_upload(&mut vars, path, "a").is_some());
+            assert!(bind_upload(&mut vars, path, "b").is_none())
+        }
+        assert_eq!(vars["x"], json!(["a",{"file":"a"}]));
     }
 }

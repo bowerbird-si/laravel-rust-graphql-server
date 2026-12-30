@@ -84,6 +84,14 @@ fn names<'a>(n: &'a Node, role: &'static str) -> Vec<&'a str> {
 }
 /// Validate a document in source order without invoking application resolvers.
 pub fn validate(schema: &Schema, doc: &Node, options: &Options) -> Vec<Error> {
+    validate_with_budget(schema, doc, options, &mut 32768)
+}
+pub(crate) fn validate_with_budget(
+    schema: &Schema,
+    doc: &Node,
+    options: &Options,
+    left: &mut usize,
+) -> Vec<Error> {
     let mut c = Context {
         schema,
         options,
@@ -94,7 +102,7 @@ pub fn validate(schema: &Schema, doc: &Node, options: &Options) -> Vec<Error> {
         visited: RefCell::default(),
         uses: RefCell::default(),
         owner: Cell::new(0),
-        budget: Cell::new(32768),
+        budget: Cell::new(*left),
         compared: RefCell::default(),
     };
     let mut ops = 0;
@@ -230,6 +238,7 @@ pub fn validate(schema: &Schema, doc: &Node, options: &Options) -> Vec<Error> {
             }
         }
     }
+    *left = c.budget.get();
     let mut errors = c.errors.into_inner();
     for rule in &options.custom {
         errors.extend(

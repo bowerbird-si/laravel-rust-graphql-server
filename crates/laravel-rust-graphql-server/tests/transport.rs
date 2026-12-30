@@ -169,3 +169,57 @@ async fn csrf_guard() {
         .assert_ok()
         .assert_json(json!({"data":{"x":1}}));
 }
+
+#[tokio::test]
+async fn schema_uploads() {
+    let app = Application::configure()
+        .replace_env(Env::default())
+        .with_config(|config, _| {
+            config.app.key = Some(Encrypter::generate_key(Cipher::Aes256Cbc));
+        })
+        .with_routing(|routing, _| {
+            routing.routes(|router| {
+                let mut config = Config::default();
+                config.schemas.insert("default".into(), SchemaConfig {
+                    max_upload_bytes: 6 << 20,
+                    max_upload_files: 2,
+                    ..Default::default()
+                });
+                let mut api = GraphQL::new(config);
+                let builder = Builder::default()
+                    .sdl("scalar Upload input Input{file:Upload!} type Query{x:Int} type Mutation{size(files:[Upload!],input:Input):Int}")
+                    .resolve("Mutation.size", |f| {
+                        let uploads = f.context::<Upload>().unwrap();
+                        let a = uploads.get(&f.arguments["files"][0]).unwrap();
+                        let b = uploads.get(&f.arguments["input"]["file"]).unwrap();
+                        Ok(json!(a.size()+b.size()))
+                    });
+                api.add_schema("default", Bindings::default(), builder).unwrap();
+                api.register(router).unwrap();
+            });
+        }).create();
+    let ops = r#"{"query":"mutation($x:[Upload!],$y:Input){size(files:$x,input:$y)}","variables":{"x":[null],"y":{"file":null}}}"#;
+    for path in ["/graphql", "/graphql/default"] {
+        app.post(path)
+            .form([
+                ("operations", ops),
+                ("map", r#"{"0":["variables.x.0"],"1":["variables.y.file"]}"#),
+            ])
+            .attach("0", Attachment::from_data(vec![1u8; 5 << 20], "large.txt"))
+            .attach("1", Attachment::from_data(b"abc".as_slice(), "a.txt"))
+            .await
+            .assert_ok()
+            .assert_json(json!({"data":{"size":5242883}}));
+    }
+    for extra in ["1", "10", "unknown"] {
+        app.post("/graphql")
+            .form([
+                ("operations", ops),
+                ("map", r#"{"0":["variables.x.0","variables.y.file"]}"#),
+            ])
+            .attach("0", Attachment::from_data(b"abc".as_slice(), "a.txt"))
+            .attach(extra, Attachment::from_data(b"abc".as_slice(), "b.txt"))
+            .await
+            .assert_json(json!({"errors":[{"message":"Invalid upload."}]}));
+    }
+}

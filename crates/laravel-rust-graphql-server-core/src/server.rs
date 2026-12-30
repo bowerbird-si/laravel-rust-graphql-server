@@ -80,6 +80,11 @@ impl Server {
         self.max_batch_size = size;
         Ok(self)
     }
+    /// Execute an already decoded HTTP POST, including persisted operation handling.
+    pub async fn post_operation(&self, mut req: Request) -> Value {
+        let context = req.context.take();
+        self.run(req, false, context).await
+    }
     async fn run(
         &self,
         mut req: Request,

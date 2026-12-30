@@ -152,6 +152,7 @@ pub(crate) fn operation_cost<'a>(
     ex: &crate::Execution<'a>,
     op: &'a Node,
     fragments: HashMap<&'a str, &'a Node>,
+    remaining: &mut usize,
 ) -> usize {
     let options = Options {
         variables: ex
@@ -173,7 +174,7 @@ pub(crate) fn operation_cost<'a>(
         visited: RefCell::default(),
         uses: RefCell::default(),
         owner: Cell::new(0),
-        budget: Cell::new(32768),
+        budget: Cell::new(*remaining),
         compared: RefCell::default(),
     };
 
@@ -187,6 +188,7 @@ pub(crate) fn operation_cost<'a>(
         &ex.schema.parsed.roots[&op.value],
         Some(ex),
     );
+    *remaining = c.budget.get();
     if m.cycle || !c.errors.borrow().is_empty() {
         usize::MAX
     } else {

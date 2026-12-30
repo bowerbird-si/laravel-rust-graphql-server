@@ -27,6 +27,7 @@ pub(super) struct Execution<'a> {
     pub costs: HashMap<String, usize>,
     pub errors: Vec<Value>,
     budget: Arc<Budget>,
+    meta_exhausted: std::sync::atomic::AtomicBool,
     output_errors: Mutex<Vec<Value>>,
     fatal: Mutex<Option<Value>>,
     queue: Mutex<Vec<Job>>,
@@ -37,13 +38,15 @@ pub(super) struct Execution<'a> {
 pub(super) struct Budget {
     remaining: AtomicUsize,
     meta_remaining: AtomicUsize,
+    validation: AtomicUsize,
     complexity: AtomicUsize,
 }
 impl Budget {
     pub(super) fn new(schema: &Schema) -> Self {
         Self {
             remaining: AtomicUsize::new(schema.execution_budget),
-            meta_remaining: AtomicUsize::new(1_000_000),
+            meta_remaining: AtomicUsize::new(schema.introspection_budget),
+            validation: AtomicUsize::new(32768),
             complexity: AtomicUsize::new(schema.complexity),
         }
     }
@@ -78,6 +81,7 @@ impl<'a> Execution<'a> {
             vars: json!({}),
             costs: HashMap::new(),
             errors: vec![],
+            meta_exhausted: Default::default(),
             budget: req.batch.clone().unwrap_or_else(|| Arc::new(Budget::new(schema))),
             output_errors: Mutex::default(),
             fatal: Mutex::default(),
@@ -106,11 +110,27 @@ impl<'a> Execution<'a> {
                 Some(n.saturating_sub(cost))
             })
             .unwrap_or_default();
+        if meta && before <= cost {
+            self.meta_exhausted.store(true, Ordering::Relaxed)
+        }
         before > cost
     }
     pub(crate) fn exhausted(&self) -> bool {
-        self.budget.remaining.load(Ordering::Relaxed) == 0
-            || self.budget.meta_remaining.load(Ordering::Relaxed) == 0
+        self.budget.remaining.load(Ordering::Relaxed) == 0 || self.meta_exhausted.load(Ordering::Relaxed)
+    }
+    fn limit_error(&self, msg: &str) -> Value {
+        if self.req.batch.is_some() {
+            failure(&format!("{msg} This limit applies to the whole batch."))
+        } else {
+            failure(msg)
+        }
+    }
+    fn work_error(&self) -> Value {
+        self.limit_error(if self.meta_exhausted.load(Ordering::Relaxed) {
+            "Introspection budget exceeded (introspection_budget)."
+        } else {
+            BUDGET
+        })
     }
     async fn drive<T>(&self, mut work: Task<'_, T>) -> T {
         let mut running = FuturesUnordered::new();
@@ -244,7 +264,15 @@ impl<'a> Execution<'a> {
             disable_introspection: !self.schema.introspection,
             ..Default::default()
         };
-        let errors = validation::validate(&self.schema.parsed, doc, &options);
+        let mut left = self.budget.validation.load(Ordering::Relaxed);
+        if left == 0 {
+            return self.limit_error("Validation budget exceeded.");
+        }
+        let errors = validation::validate_with_budget(&self.schema.parsed, doc, &options, &mut left);
+        self.budget.validation.store(left, Ordering::Relaxed);
+        if left == 0 && self.req.batch.is_some() {
+            return self.limit_error("Validation budget exceeded.");
+        }
         if !errors.is_empty() {
             return json!({"errors":errors});
         }
@@ -276,27 +304,31 @@ impl<'a> Execution<'a> {
             .map(|(k, v)| (k.clone(), values::weight(v)))
             .collect();
         if self.exhausted() {
-            return failure(BUDGET);
+            return self.work_error();
         }
         if !self.errors.is_empty() {
             return json!({"errors":self.errors});
         }
-        let cost = validation::operation_cost(&self, op, self.fragments.clone());
+        let cost = validation::operation_cost(&self, op, self.fragments.clone(), &mut left);
+        self.budget.validation.store(left, Ordering::Relaxed);
+        if left == 0 {
+            return self.limit_error("Validation budget exceeded.");
+        }
         if self.exhausted() {
-            return failure(BUDGET);
+            return self.work_error();
         }
         if let Err(limit) = self
             .budget
             .complexity
             .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(cost))
         {
-            return failure(&format!("Max query complexity should be {limit} but got {cost}."));
+            return self.limit_error(&format!("Max query complexity should be {limit} but got {cost}."));
         }
         let data = self
             .drive(self.object(root, &self.req.root, children(op).collect(), &[]))
             .await;
         if self.exhausted() {
-            return failure(BUDGET);
+            return self.work_error();
         }
         if let Some(err) = lock(&self.fatal).take() {
             return err;
@@ -443,7 +475,7 @@ impl<'a> Execution<'a> {
         self.meta_copy(&parent[k])
     }
     fn meta_copy(&self, v: &Value) -> Value {
-        if self.charge(true, values::weight(v)) {
+        if self.charge(true, values::weight(v).div_ceil(16)) {
             v.clone()
         } else {
             Value::Null
@@ -740,5 +772,21 @@ fn nullable(t: &Node) -> Result<Value, ()> {
         Err(())
     } else {
         Ok(Value::Null)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn batch_validation() {
+        let schema = Schema::new("type Query{x:Int}").unwrap();
+        let batch = Arc::new(Budget::new(&schema));
+        batch.validation.store(1, Ordering::Relaxed);
+        for _ in 0..2 {
+            let mut req = Request::new("{x}");
+            req.batch = Some(batch.clone());
+            assert!(schema.execute(req).to_string().contains("Validation budget"));
+        }
     }
 }
