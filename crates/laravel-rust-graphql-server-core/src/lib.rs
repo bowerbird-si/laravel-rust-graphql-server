@@ -6,6 +6,8 @@ mod budget;
 mod deferred;
 /// GraphQL source tokens and syntax.
 pub mod language;
+/// Type definitions and input coercion.
+pub mod types;
 pub use deferred::Deferred;
 mod diagnostics;
 use diagnostics::diagnostics;
