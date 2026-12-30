@@ -17,20 +17,61 @@ The [quick start](getting-started.md) performs the same operation in Rust.
 | GraphQLController | route |
 | QueryDepth and QueryComplexity | Schema::limits |
 
-The ports use native resolvers and request limits. They do not run PHP service providers,
-Artisan generators, tracing drivers or promise adapters. Use the framework router and
-application middleware. Default validation covers executable documents, but messages,
-suggestions, ordering and positions can differ for invalid requests. Schema printing
-uses the native formatter. There is no subscription transport.
 
-Use JSON objects for resolver results and return `__typename` on interface and union
-values. Start with one schema and keep the default limits during migration.
-Test your own custom scalar conversions, authorization errors and validation messages.
+## Move a Rebing query
 
-The multipart adapter accepts one file per request on a dedicated route. Split a
-multi-file mutation or upload to application storage first. Resolve list data in
-one application call before returning it. Deferred promises do not cross requests.
+This query returns a constant string. Replace the resolver body with the application lookup.
 
-When a subscription root field appears both directly and through a fragment, the
-native validator can reject a document that PHP treats as one merged root field.
-Keep one occurrence of the root field and place fragments below it.
+```php
+use GraphQL\Type\Definition\Type;
+use Rebing\GraphQL\Support\Query;
+
+final class Greeting extends Query
+{
+    protected $attributes = ['name' => 'greeting'];
+
+    public function type(): Type
+    {
+        return Type::nonNull(Type::string());
+    }
+
+    public function resolve(): string
+    {
+        return 'Hello';
+    }
+}
+```
+
+In a Laravel routes function, bind the query and register the schema.
+
+```rust
+use laravel::routing::Router;
+use laravel_rust_graphql_server::{Builder, provider::*};
+use std::sync::Arc;
+
+fn graphql_routes(router: &mut Router) -> Result<(), String> {
+    let mut api = GraphQL::new(Config::default());
+    let mut bindings = Bindings::default();
+    bindings.queries.insert("greeting".into(), FieldConfig {
+        signature: ": String!".into(),
+        resolve: Some(Arc::new(|_| Ok("Hello".into()))),
+        ..Default::default()
+    });
+    api.add_schema("default", bindings, Builder::default())?;
+    api.register(router)
+}
+```
+
+POST `{"query":"{ greeting }"}` as JSON to `/graphql` or `/graphql/default`.
+The response is `{"data":{"greeting":"Hello"}}`. Each additional schema gets
+its own route, middleware and persisted query store.
+
+## Bind application behavior
+
+A privacy predicate returning false resolves to null. Authorization runs before
+validation. Rules receive public input names. Apply a dotted alias such as
+`users.*.email` to rename a nested key after validation. Message overrides are
+indexed by input path. Return `__typename` on interface and union objects.
+Keep request-specific authorization and data loaders out of the schema registry.
+
+Rust accepts one file per multipart route. Use separate requests for multiple files.

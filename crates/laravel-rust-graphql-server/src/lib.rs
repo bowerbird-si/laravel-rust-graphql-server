@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 pub use laravel_rust_graphql_server_core::*;
+pub mod provider;
 
 use laravel::{
     http::{Json, Request as HttpRequest},

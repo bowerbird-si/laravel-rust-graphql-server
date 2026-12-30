@@ -14,11 +14,12 @@ pub trait Store: Send + Sync {
 pub struct Server {
     schema: Schema,
     batch: bool,
+    rebing: bool,
     store: Option<Arc<dyn Store>>,
     root: Value,
 }
 fn apq(message: &str, code: &str) -> Value {
-    json!({"errors":[{"message":message,"extensions":{"category":"apq","code":code}}]})
+    json!({"errors":[{"message":message,"extensions":{"code":code,"category":"apq"}}]})
 }
 impl Server {
     /// Serve a validated schema.
@@ -26,9 +27,19 @@ impl Server {
         Self {
             schema,
             batch: false,
+            rebing: false,
             store: None,
             root: Value::Null,
         }
+    }
+    /// Use the Laravel batch error format.
+    pub fn rebing(mut self) -> Self {
+        self.rebing = true;
+        self
+    }
+    /// Execute a programmatic request.
+    pub fn execute(&self, request: Request) -> Value {
+        self.schema.execute(request)
     }
     /// Enable batches of at most ten operations.
     pub fn batch(mut self, enabled: bool) -> Self {
@@ -135,6 +146,9 @@ impl Server {
             };
         }
         if media != "application/json" {
+            if self.rebing {
+                return json!({"message":format!("Could not decode request with content type: {media:?}.")});
+            }
             if media.is_empty() {
                 return failure(r#"Missing "Content-Type" header"#);
             }
@@ -150,7 +164,11 @@ impl Server {
                 }
                 if !self.batch {
                     return Value::Array(vec![
-                        failure("Batched queries are not supported by this server");
+                        failure(if self.rebing {
+                            "Batch request received but batching is not supported"
+                        } else {
+                            "Batched queries are not supported by this server"
+                        });
                         values.len()
                     ]);
                 }

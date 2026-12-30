@@ -149,3 +149,40 @@ fn subscription_rule() {
         assert!(schema.execute(Request::new(q))["errors"].is_array());
     }
 }
+
+#[test]
+fn laravel_transport() {
+    let schema = Schema::new("type Query { number:Int } type Mutation {set:Int}").unwrap();
+    let server = Server::new(schema)
+        .batch(true)
+        .rebing()
+        .root(json!({"number":4,"set":5}))
+        .persisted(Arc::new(Cache::default()));
+    let ext =
+        json!({"persistedQuery":{"version":1,"sha256Hash":format!("{:x}",Sha256::digest(b"{number}"))}});
+    let lookup = json!({"extensions":ext}).to_string();
+    let register = json!({"query":"{number}","extensions":ext}).to_string();
+    let requests = [
+        ("GET", "", "query=%7Bnumber%7D"),
+        ("GET", "", "query=mutation%7Bset%7D"),
+        ("POST", "application/json", r#"{"query":"{number}"}"#),
+        ("POST", "application/graphql", "{number}"),
+        (
+            "POST",
+            "application/json",
+            r#"[{"query":"{number}"},{"query":"{a:number}"}]"#,
+        ),
+        ("POST", "application/json", r#"{"query":"{nope}"}"#),
+        ("POST", "text/plain", "{number}"),
+        ("POST", "application/json", &lookup),
+        ("POST", "application/json", &register),
+        ("POST", "application/json", &lookup),
+    ];
+    let mut reference = include_str!("../../../tests/reference/transport.jsonl").lines();
+    for (method, media, body) in requests {
+        let result = server.handle(method, media, body.as_bytes());
+        let expected: serde_json::Value = serde_json::from_str(reference.next().unwrap()).unwrap();
+        let status = if result.get("message").is_some() { 400 } else { 200 };
+        assert_eq!(json!([status, result]), expected, "{body}");
+    }
+}

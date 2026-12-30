@@ -19,9 +19,12 @@ Set transport limits before the framework buffers a request and authorize every 
 | Selection work including repeated response keys | 4,096 |
 | Resolver and list work | 10,000 units |
 | Batch length when enabled | 10 |
+| Validation work | 32,768 units |
+| Document or execution errors | 100 |
+| Variable errors | 50 plus the stop message |
 
-The document walk includes fragment definitions. A repeated response key adds the number
-of its previous visits to the work count. Each operation in a batch receives its own budget.
+Execution counts reachable fragment selections. Each repeated response key adds the
+number of previous visits in its selection set to the work count. Each operation in a batch receives its own budget.
 The core permits introspection. The default Laravel routes disable `__type` and `__schema`.
 Debug output, batching and persisted queries start disabled.
 

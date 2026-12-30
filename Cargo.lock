@@ -1808,6 +1808,7 @@ dependencies = [
  "laravel-rust-graphql-server-core",
  "serde",
  "serde_json",
+ "tracing",
 ]
 
 [[package]]

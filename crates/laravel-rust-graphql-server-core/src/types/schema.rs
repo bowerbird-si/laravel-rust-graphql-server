@@ -330,7 +330,14 @@ impl Schema {
                     ));
                 }
             }
+            let mut union = HashSet::new();
             for m in n.members("types") {
+                if !union.insert(m.name()) {
+                    return Err(format!(
+                        "Union type {name} can only include type {} once.",
+                        m.name()
+                    ));
+                }
                 if self.get(m.name()).is_none_or(|t| t.value != "type") {
                     return Err(self.locate(
                         format!(
@@ -351,21 +358,10 @@ impl Schema {
                             i.name()
                         )
                     })?;
-                for f in iface.members("fields") {
-                    if n.find("fields", f.name()).is_none() {
-                        return Err(self.locate(
-                            format!(
-                                "Interface field {}.{} expected but {name} does not provide it.",
-                                i.name(),
-                                f.name()
-                            ),
-                            &[f, n],
-                        ));
-                    }
-                }
+                self.contract(n, iface)?;
             }
         }
-        Ok(())
+        self.input_cycles()
     }
 }
 impl Schema {
@@ -389,5 +385,120 @@ impl Schema {
             msg.pop();
         }
         msg + "\n"
+    }
+}
+impl Schema {
+    fn subtype(&self, expected: &Node, actual: &Node) -> bool {
+        if actual.kind == "NonNullType" && expected.kind != "NonNullType" {
+            return actual.child("type").is_some_and(|t| self.subtype(expected, t));
+        }
+        if actual.kind != expected.kind {
+            return false;
+        }
+        if actual.kind != "NamedType" {
+            return expected
+                .child("type")
+                .zip(actual.child("type"))
+                .is_some_and(|(a, b)| self.subtype(a, b));
+        }
+        expected.name() == actual.name()
+            || self.possible_types(expected.name()).contains(&actual.name())
+            || self
+                .get(actual.name())
+                .is_some_and(|n| n.find("interfaces", expected.name()).is_some())
+    }
+    fn contract(&self, n: &Node, iface: &Node) -> Result<(), String> {
+        let (parent, child) = (iface.name(), n.name());
+        if parent == child {
+            return Err(format!(
+                "Type {child} cannot implement itself because it would create a circular reference."
+            ));
+        }
+        for other in iface.members("interfaces") {
+            if n.find("interfaces", other.name()).is_none() {
+                return Err(format!(
+                    "Type {child} must implement {} because it is implemented by {parent}.",
+                    other.name()
+                ));
+            }
+        }
+        for f in iface.members("fields") {
+            let k = f.name();
+            let Some(implementation) = n.find("fields", k) else {
+                return Err(self.locate(
+                    format!("Interface field {parent}.{k} expected but {child} does not provide it."),
+                    &[f, n],
+                ));
+            };
+            if let Some((a, b)) = f.child("type").zip(implementation.child("type"))
+                && !self.subtype(a, b)
+            {
+                return Err(self.locate(
+                    format!(
+                        "Interface field {parent}.{k} expects type {} but {child}.{k} is type {}.",
+                        print(a),
+                        print(b)
+                    ),
+                    &[a, b],
+                ));
+            }
+            for arg in f.members("arguments") {
+                let key = arg.name();
+                let Some(other) = implementation.find("arguments", key) else {
+                    return Err(self.locate(format!("Interface field argument {parent}.{k}({key}:) expected but {child}.{k} does not provide it."),&[arg,implementation]));
+                };
+                if let Some((a, b)) = arg.child("type").zip(other.child("type"))
+                    && print(a) != print(b)
+                {
+                    return Err(self.locate(format!("Interface field argument {parent}.{k}({key}:) expects type {} but {child}.{k}({key}:) is type {}.",print(a),print(b)),&[a,b]));
+                }
+            }
+            for arg in implementation.members("arguments") {
+                if arg.required() && f.find("arguments", arg.name()).is_none() {
+                    return Err(self.locate(format!("Object field {child}.{k} includes required argument {} that is missing from the Interface field {parent}.{k}.",arg.name()),&[arg,f]));
+                }
+            }
+        }
+        Ok(())
+    }
+    fn input_cycles(&self) -> Result<(), String> {
+        let mut done = HashSet::new();
+        for d in self.definitions.iter().filter(|n| n.value == "input") {
+            if done.contains(d.name()) {
+                continue;
+            }
+            let mut active = HashMap::from([(d.name(), 0usize)]);
+            let mut stack = vec![(d, d.members("fields"))];
+            let mut path = vec![];
+            while let Some((def, fields)) = stack.last_mut() {
+                let Some(f) = fields.next() else {
+                    done.insert(def.name());
+                    active.remove(def.name());
+                    stack.pop();
+                    path.pop();
+                    continue;
+                };
+                let Some(t) = f
+                    .child("type")
+                    .filter(|t| t.kind == "NonNullType")
+                    .and_then(|t| t.child("type"))
+                    .filter(|t| t.kind == "NamedType")
+                else {
+                    continue;
+                };
+                let k = t.name();
+                let Some(target) = self.get(k).filter(|n| n.value == "input" && !done.contains(k)) else {
+                    continue;
+                };
+                path.push(f);
+                if let Some(&i) = active.get(k) {
+                    let keys = path[i..].iter().map(|n| n.name()).collect::<Vec<_>>().join(".");
+                    return Err(self.locate(format!("Cannot reference Input Object \"{k}\" within itself through a series of non-null fields: \"{keys}\"."),&path[i..]));
+                }
+                active.insert(k, path.len());
+                stack.push((target, target.members("fields")));
+            }
+        }
+        Ok(())
     }
 }

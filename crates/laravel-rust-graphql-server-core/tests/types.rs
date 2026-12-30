@@ -26,3 +26,19 @@ fn schema_rules() {
         assert!(Schema::from_sdl(s).is_err(), "{s}")
     }
 }
+
+#[test]
+fn contracts() {
+    for s in [
+        "input A{a:A!}",
+        "input A{b:B!} input B{a:A!}",
+        "interface Node{id:ID} type Book implements Node{id:String}",
+        "interface Node{id(n:Int):ID} type Book implements Node{id:ID}",
+        "type Book{id:ID} union Result=Book|Book",
+    ] {
+        assert!(
+            Schema::from_sdl(&format!("type Query {{x:Int}} {s}")).is_err(),
+            "{s}"
+        );
+    }
+}
