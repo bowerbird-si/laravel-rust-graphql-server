@@ -1,0 +1,6 @@
+{"query":"{next{next{next{value}}}}","response":[{"message":"Max query depth should be 1 but got 2."}]}
+{"query":"{value a:value b:value}","response":[{"message":"Max query complexity should be 2 but got 3."}]}
+{"query":"{...A ...A} fragment A on Query {next{value}}","response":[{"message":"Max query complexity should be 2 but got 4."}]}
+{"query":"{a:value @skip(if:true) b:value value}","response":[]}
+{"query":"{__schema{queryType{name}}}","response":[{"message":"GraphQL introspection is not allowed, but the query contained __schema or __type","locations":[{"line":1,"column":2}]}]}
+{"query":"{missing value a:value b:value}","response":[{"message":"Cannot query field \"missing\" on type \"Query\".","locations":[{"line":1,"column":2}]}]}

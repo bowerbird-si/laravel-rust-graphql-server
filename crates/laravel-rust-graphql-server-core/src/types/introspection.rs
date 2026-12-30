@@ -46,14 +46,16 @@ impl Schema {
             .find(|t| t.value != "directive" && t.name() == name)
             .or_else(|| self.get(name))
     }
-    fn directive_list(&self) -> impl Iterator<Item = &Node> {
+    /// Application and standard directives.
+    pub fn directive_list(&self) -> impl Iterator<Item = &Node> {
         self.definitions.iter().filter(|n| n.value == "directive").chain(
             STANDARD
                 .iter()
                 .filter(|n| n.value == "directive" && self.directive(n.name()).is_none()),
         )
     }
-    pub(super) fn type_names(&self) -> Vec<&str> {
+    /// Names in GraphQL introspection order.
+    pub fn type_names(&self) -> Vec<&str> {
         let mut order = HashMap::new();
         let mut seq = 0usize;
         let mut roots = vec![];

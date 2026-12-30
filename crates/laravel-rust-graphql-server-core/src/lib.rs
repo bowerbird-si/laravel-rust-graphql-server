@@ -8,6 +8,8 @@ mod deferred;
 pub mod language;
 /// Type definitions and input coercion.
 pub mod types;
+/// Validation of executable documents.
+pub mod validation;
 pub use deferred::Deferred;
 mod diagnostics;
 use diagnostics::diagnostics;
