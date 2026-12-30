@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-graphql-server-conformance",
+    "description": "The PHP oracle for laravel-rust-graphql-server's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "rebing/graphql-laravel": "10.3.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
