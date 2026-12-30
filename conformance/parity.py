@@ -19,12 +19,13 @@ differences = {
     "native-rules": "Supply Laravel rules on the field. PHP rule-prefix inference from reflected input classes is unavailable.",
     "native-typeinfo": "The visitor exposes the current typed scope. PHP stack getters and enum metadata are unavailable.",
     "native-ast": "Typed literal and array conversion use native nodes. PHP source objects and array locations do not round-trip.",
-    "native-queryplan": "Lookahead indexes selected paths. PHP implementor grouping and cost counters are unavailable.",
+    "native-queryplan": "Lookahead indexes selected paths. Visit counts use expanded selections. PHP implementor grouping is unavailable.",
     "native-resolveinfo": "Resolvers receive the native selection tree and typed context. PHP reflection and implementor grouping are unavailable.",
     "native-csrfguard": "The guard implements the default decision tree. Supply framework middleware for custom switches.",
     "native-serverconfig": "Use native schema and HTTP options. PSR request and response factories are specific to PHP.",
 }
 tests = {
+    "look-ahead": ("look_ahead_counter", "LookAheadCounter"),
     "nested-lists": ("nested_lists", "NestedLists"),
     "field-policies": ("field_policies", "FieldPolicies"),
     "field-options": ("field_options", "FieldOptions"),
@@ -47,9 +48,6 @@ for root in (here.parent, Path(sys.argv[1])):
             rs, go = tests[key]
             item["tests"] = [f"crates/laravel-rust-graphql-server-core/tests/callbacks.rs::{rs}" if rust
                              else f"callbacks_test.go::Test{go}"]
-        elif key == "request-context":
-            item["tests"] = ["crates/laravel-rust-graphql-server/tests/async.rs::route_context" if rust
-                             else "laravelgraphql/provider_test.go::TestRequestContext"]
         else:
             source = rows[key]
             for field in ("status", "reason", "tests"):

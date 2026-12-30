@@ -44,7 +44,7 @@ core = true
 id = "schema"
 upstream = "BuildSchema, SchemaPrinter and programmatic type definitions"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 core = true
 
 [[ability]]
@@ -108,7 +108,7 @@ tests = ["conformance/cases/graphql.json#type"]
 id = "errors"
 upstream = "ExecutionResult messages, locations, paths and extensions"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs", "conformance/cases/graphql.json#required"]
 
 [[ability]]
 id = "batch-load"
@@ -132,7 +132,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "
 id = "batch"
 upstream = "Batching disabled by default, maximum ten"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::operation_defaults", "crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
 
 [[ability]]
 id = "persisted"
@@ -157,7 +157,7 @@ tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes", "crates/
 id = "rules"
 upstream = "Argument and nested validation rules"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::validation_and_policy", "crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
 id = "authorization"
@@ -181,13 +181,13 @@ tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::selection"]
 id = "uploads"
 upstream = "Multipart operations and Upload scalar"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server/src/lib.rs::upload_mapping"]
+tests = ["crates/laravel-rust-graphql-server/tests/transport.rs::multipart", "crates/laravel-rust-graphql-server/src/lib.rs::upload_mapping"]
 
 [[ability]]
 id = "middleware"
 upstream = "Execution, context and resolver middleware"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::route_context", "crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
 
 [[ability]]
 id = "format"
@@ -397,7 +397,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_
 id = "validate-querycomplexity"
 upstream = "QueryComplexity"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_rules"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::operation_defaults", "crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_rules"]
 
 [[ability]]
 id = "validate-loneschemadefinition"
@@ -565,7 +565,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::syntax_opti
 id = "ast"
 upstream = "Ordered AST, Visitor replacement, skip, stop, removal, Printer and block strings"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "source"
@@ -651,6 +651,18 @@ upstream = "UploadType multipart variable mapping"
 status = "diverged"
 reason = "Laravel binds a single file to a top-level variable on a dedicated route."
 
+[[ability]]
+id = "auth-user"
+upstream = "Laravel auth-user middleware defaults"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/transport.rs::multipart"]
+
+[[ability]]
+id = "csrf-guard"
+upstream = "Laravel csrf-guard middleware defaults"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/transport.rs::csrf_guard"]
+
 # Generated PHP class inventory
 # Run conformance/parity.py in the fixture owner after updating classes.tsv.
 
@@ -666,27 +678,27 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::nested_lis
 id = "graphql.error.clientaware"
 upstream = "GraphQL\\Error\\ClientAware"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs", "conformance/cases/graphql.json#required"]
 
 [[ability]]
 # make, printInputPath, printInvalidValue
 id = "graphql.error.coercionerror"
 upstream = "GraphQL\\Error\\CoercionError"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs", "conformance/cases/graphql.json#required"]
 
 [[ability]]
 id = "graphql.error.debugflag"
 upstream = "GraphQL\\Error\\DebugFlag"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_options"]
 
 [[ability]]
 # __construct, createLocatedError, isClientSafe, getSource, getPositions, getLocations, getNodes, getPath, getUnaliasedPath, getExtensions, jsonSerialize, __toString
 id = "graphql.error.error"
 upstream = "GraphQL\\Error\\Error"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs", "conformance/cases/graphql.json#required"]
 
 [[ability]]
 # setInternalErrorMessage, printError, createFromException, addDebugEntries, prepareFormatter, toSafeTrace, printVar
@@ -699,34 +711,34 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_opti
 id = "graphql.error.invariantviolation"
 upstream = "GraphQL\\Error\\InvariantViolation"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs", "conformance/cases/graphql.json#required"]
 
 [[ability]]
 # getExtensions
 id = "graphql.error.providesextensions"
 upstream = "GraphQL\\Error\\ProvidesExtensions"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs", "conformance/cases/graphql.json#required"]
 
 [[ability]]
 id = "graphql.error.serializationerror"
 upstream = "GraphQL\\Error\\SerializationError"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs", "conformance/cases/graphql.json#required"]
 
 [[ability]]
 # __construct
 id = "graphql.error.syntaxerror"
 upstream = "GraphQL\\Error\\SyntaxError"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::tokens"]
 
 [[ability]]
 # isClientSafe
 id = "graphql.error.usererror"
 upstream = "GraphQL\\Error\\UserError"
 status = "covered"
-tests = ["conformance/cases/graphql.json#required"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs", "conformance/cases/graphql.json#required"]
 
 [[ability]]
 # setWarningHandler, suppress, enable, warnOnce, warn
@@ -740,7 +752,7 @@ reason = "Applications supply typed callbacks, native enum values, logging and r
 id = "graphql.executor.complexity"
 upstream = "GraphQL\\Executor\\Complexity"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_options"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::operation_defaults", "crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_rules"]
 
 [[ability]]
 # __construct, addError
@@ -865,383 +877,383 @@ tests = ["conformance/cases/graphql.json#read"]
 id = "graphql.language.ast.argumentnode"
 upstream = "GraphQL\\Language\\AST\\ArgumentNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.booleanvaluenode"
 upstream = "GraphQL\\Language\\AST\\BooleanValueNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.definitionnode"
 upstream = "GraphQL\\Language\\AST\\DefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct
 id = "graphql.language.ast.directivedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\DirectiveDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct
 id = "graphql.language.ast.directivenode"
 upstream = "GraphQL\\Language\\AST\\DirectiveNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.documentnode"
 upstream = "GraphQL\\Language\\AST\\DocumentNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName, __construct
 id = "graphql.language.ast.enumtypedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\EnumTypeDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct, getName
 id = "graphql.language.ast.enumtypeextensionnode"
 upstream = "GraphQL\\Language\\AST\\EnumTypeExtensionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.enumvaluedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\EnumValueDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.enumvaluenode"
 upstream = "GraphQL\\Language\\AST\\EnumValueNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.executabledefinitionnode"
 upstream = "GraphQL\\Language\\AST\\ExecutableDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.fielddefinitionnode"
 upstream = "GraphQL\\Language\\AST\\FieldDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct
 id = "graphql.language.ast.fieldnode"
 upstream = "GraphQL\\Language\\AST\\FieldNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.floatvaluenode"
 upstream = "GraphQL\\Language\\AST\\FloatValueNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct, getSelectionSet
 id = "graphql.language.ast.fragmentdefinitionnode"
 upstream = "GraphQL\\Language\\AST\\FragmentDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct
 id = "graphql.language.ast.fragmentspreadnode"
 upstream = "GraphQL\\Language\\AST\\FragmentSpreadNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getSelectionSet
 id = "graphql.language.ast.hasselectionset"
 upstream = "GraphQL\\Language\\AST\\HasSelectionSet"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct
 id = "graphql.language.ast.inlinefragmentnode"
 upstream = "GraphQL\\Language\\AST\\InlineFragmentNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName, __construct
 id = "graphql.language.ast.inputobjecttypedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\InputObjectTypeDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.inputobjecttypeextensionnode"
 upstream = "GraphQL\\Language\\AST\\InputObjectTypeExtensionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.inputvaluedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\InputValueDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.intvaluenode"
 upstream = "GraphQL\\Language\\AST\\IntValueNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.interfacetypedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\InterfaceTypeDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.interfacetypeextensionnode"
 upstream = "GraphQL\\Language\\AST\\InterfaceTypeExtensionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.listtypenode"
 upstream = "GraphQL\\Language\\AST\\ListTypeNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.listvaluenode"
 upstream = "GraphQL\\Language\\AST\\ListValueNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # create, __construct, toArray
 id = "graphql.language.ast.location"
 upstream = "GraphQL\\Language\\AST\\Location"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.namenode"
 upstream = "GraphQL\\Language\\AST\\NameNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.namedtypenode"
 upstream = "GraphQL\\Language\\AST\\NamedTypeNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct, cloneDeep, __toString, jsonSerialize, toArray
 id = "graphql.language.ast.node"
 upstream = "GraphQL\\Language\\AST\\Node"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.nodekind"
 upstream = "GraphQL\\Language\\AST\\NodeKind"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct, offsetExists, offsetGet, offsetSet, offsetUnset, getIterator, count, splice, merge, reindex, cloneDeep
 id = "graphql.language.ast.nodelist"
 upstream = "GraphQL\\Language\\AST\\NodeList"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.nonnulltypenode"
 upstream = "GraphQL\\Language\\AST\\NonNullTypeNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.nullvaluenode"
 upstream = "GraphQL\\Language\\AST\\NullValueNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.objectfieldnode"
 upstream = "GraphQL\\Language\\AST\\ObjectFieldNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.objecttypedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\ObjectTypeDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.objecttypeextensionnode"
 upstream = "GraphQL\\Language\\AST\\ObjectTypeExtensionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.objectvaluenode"
 upstream = "GraphQL\\Language\\AST\\ObjectValueNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct, getSelectionSet
 id = "graphql.language.ast.operationdefinitionnode"
 upstream = "GraphQL\\Language\\AST\\OperationDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.operationtypedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\OperationTypeDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.scalartypedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\ScalarTypeDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.scalartypeextensionnode"
 upstream = "GraphQL\\Language\\AST\\ScalarTypeExtensionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.schemadefinitionnode"
 upstream = "GraphQL\\Language\\AST\\SchemaDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.schemaextensionnode"
 upstream = "GraphQL\\Language\\AST\\SchemaExtensionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.selectionnode"
 upstream = "GraphQL\\Language\\AST\\SelectionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.selectionsetnode"
 upstream = "GraphQL\\Language\\AST\\SelectionSetNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.stringvaluenode"
 upstream = "GraphQL\\Language\\AST\\StringValueNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.typedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\TypeDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.typeextensionnode"
 upstream = "GraphQL\\Language\\AST\\TypeExtensionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.typenode"
 upstream = "GraphQL\\Language\\AST\\TypeNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.typesystemdefinitionnode"
 upstream = "GraphQL\\Language\\AST\\TypeSystemDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.typesystemextensionnode"
 upstream = "GraphQL\\Language\\AST\\TypeSystemExtensionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.uniontypedefinitionnode"
 upstream = "GraphQL\\Language\\AST\\UnionTypeDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # getName
 id = "graphql.language.ast.uniontypeextensionnode"
 upstream = "GraphQL\\Language\\AST\\UnionTypeExtensionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.valuenode"
 upstream = "GraphQL\\Language\\AST\\ValueNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct
 id = "graphql.language.ast.variabledefinitionnode"
 upstream = "GraphQL\\Language\\AST\\VariableDefinitionNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.ast.variablenode"
 upstream = "GraphQL\\Language\\AST\\VariableNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # dedentBlockStringLines, getIndentation, string
 id = "graphql.language.blockstring"
 upstream = "GraphQL\\Language\\BlockString"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # has
 id = "graphql.language.directivelocation"
 upstream = "GraphQL\\Language\\DirectiveLocation"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct, advance, lookahead
@@ -1255,7 +1267,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::tokens"]
 id = "graphql.language.locationcheckpoint"
 upstream = "GraphQL\\Language\\LocationCheckpoint"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # parse, parseValue, parseType, __callStatic, __construct
@@ -1269,7 +1281,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::syntax_opti
 id = "graphql.language.printer"
 upstream = "GraphQL\\Language\\Printer"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 # __construct, getLocation, getLine
@@ -1303,25 +1315,25 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::syntax_hel
 id = "graphql.language.visitoroperation"
 upstream = "GraphQL\\Language\\VisitorOperation"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.visitorremovenode"
 upstream = "GraphQL\\Language\\VisitorRemoveNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.visitorskipnode"
 upstream = "GraphQL\\Language\\VisitorSkipNode"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.language.visitorstop"
 upstream = "GraphQL\\Language\\VisitorStop"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::document_nodes", "crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
 id = "graphql.server.exception.batchedqueriesarenotsupported"
@@ -1419,7 +1431,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "
 id = "graphql.server.operationparams"
 upstream = "GraphQL\\Server\\OperationParams"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::input_values"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
 
 [[ability]]
 # isClientSafe
@@ -1454,48 +1466,48 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_poli
 id = "graphql.type.definition.argument"
 upstream = "GraphQL\\Type\\Definition\\Argument"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # serialize, parseValue, parseLiteral
 id = "graphql.type.definition.booleantype"
 upstream = "GraphQL\\Type\\Definition\\BooleanType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/scalars.rs::coercion_stages"]
 
 [[ability]]
 id = "graphql.type.definition.compositetype"
 upstream = "GraphQL\\Type\\Definition\\CompositeType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, serialize, parseValue, parseLiteral, assertValid
 id = "graphql.type.definition.customscalartype"
 upstream = "GraphQL\\Type\\Definition\\CustomScalarType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
 
 [[ability]]
 # __construct
 id = "graphql.type.definition.deprecated"
 upstream = "GraphQL\\Type\\Definition\\Deprecated"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct
 id = "graphql.type.definition.description"
 upstream = "GraphQL\\Type\\Definition\\Description"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, builtInDirectives, getInternalDirectives, includeDirective, skipDirective, deprecatedDirective, oneOfDirective, specifiedByDirective, isBuiltInDirective, isSpecifiedDirective, resetCachedInstances
 id = "graphql.type.definition.directive"
 upstream = "GraphQL\\Type\\Definition\\Directive"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["conformance/cases/graphql.json#fragment", "crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs"]
 
 [[ability]]
 # __construct, getValue, getValues, serialize, parseValue, parseLiteral, assertValid, astNode, extensionASTNodes
@@ -1509,14 +1521,14 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::syntax_hel
 id = "graphql.type.definition.enumvaluedefinition"
 upstream = "GraphQL\\Type\\Definition\\EnumValueDefinition"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::syntax_helpers"]
 
 [[ability]]
 # __construct, defineFieldMap, getArg, getName, getType, isVisible, isDeprecated, assertValid
 id = "graphql.type.definition.fielddefinition"
 upstream = "GraphQL\\Type\\Definition\\FieldDefinition"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # serialize, parseValue, parseLiteral
@@ -1530,42 +1542,42 @@ reason = "The JSON transport requires finite floats. A literal outside that rang
 id = "graphql.type.definition.hasfieldstype"
 upstream = "GraphQL\\Type\\Definition\\HasFieldsType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # getField, findField, hasField, getFields, getVisibleFields, getFieldNames
 id = "graphql.type.definition.hasfieldstypeimplementation"
 upstream = "GraphQL\\Type\\Definition\\HasFieldsTypeImplementation"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # serialize, parseValue, parseLiteral
 id = "graphql.type.definition.idtype"
 upstream = "GraphQL\\Type\\Definition\\IDType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/scalars.rs::coercion_stages"]
 
 [[ability]]
 # implementsInterface, getInterfaces
 id = "graphql.type.definition.implementingtype"
 upstream = "GraphQL\\Type\\Definition\\ImplementingType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # implementsInterface, getInterfaces
 id = "graphql.type.definition.implementingtypeimplementation"
 upstream = "GraphQL\\Type\\Definition\\ImplementingTypeImplementation"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, getType, defaultValueExists, isRequired, isDeprecated, assertValid
 id = "graphql.type.definition.inputobjectfield"
 upstream = "GraphQL\\Type\\Definition\\InputObjectField"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::syntax_helpers"]
 
 [[ability]]
 # __construct, getField, findField, hasField, isOneOf, getFields, parseValue, assertValid, astNode, extensionASTNodes
@@ -1578,14 +1590,14 @@ reason = "An empty input object stays an object when passed to a native resolver
 id = "graphql.type.definition.inputtype"
 upstream = "GraphQL\\Type\\Definition\\InputType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # serialize, parseValue, parseLiteral
 id = "graphql.type.definition.inttype"
 upstream = "GraphQL\\Type\\Definition\\IntType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/scalars.rs::coercion_stages"]
 
 [[ability]]
 # __construct, assertInterfaceType, resolveValue, resolveType, assertValid, astNode, extensionASTNodes
@@ -1599,61 +1611,61 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_poli
 id = "graphql.type.definition.leaftype"
 upstream = "GraphQL\\Type\\Definition\\LeafType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, toString, getWrappedType, getInnermostType
 id = "graphql.type.definition.listoftype"
 upstream = "GraphQL\\Type\\Definition\\ListOfType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, countVisit, countSelection
 id = "graphql.type.definition.lookaheadcounter"
 upstream = "GraphQL\\Type\\Definition\\LookAheadCounter"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::look_ahead_counter"]
 
 [[ability]]
 # assertValid, isBuiltInType, name, description, astNode, extensionASTNodes
 id = "graphql.type.definition.namedtype"
 upstream = "GraphQL\\Type\\Definition\\NamedType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # toString, isBuiltInType, name, description
 id = "graphql.type.definition.namedtypeimplementation"
 upstream = "GraphQL\\Type\\Definition\\NamedTypeImplementation"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, toString, getWrappedType, getInnermostType
 id = "graphql.type.definition.nonnull"
 upstream = "GraphQL\\Type\\Definition\\NonNull"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 id = "graphql.type.definition.nullabletype"
 upstream = "GraphQL\\Type\\Definition\\NullableType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, assertObjectType, isTypeOf, assertValid, astNode, extensionASTNodes
 id = "graphql.type.definition.objecttype"
 upstream = "GraphQL\\Type\\Definition\\ObjectType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 id = "graphql.type.definition.outputtype"
 upstream = "GraphQL\\Type\\Definition\\OutputType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, serialize, parseValue
@@ -1667,7 +1679,7 @@ reason = "Applications supply typed callbacks, native enum values, logging and r
 id = "graphql.type.definition.queryplan"
 upstream = "GraphQL\\Type\\Definition\\QueryPlan"
 status = "diverged"
-reason = "Lookahead indexes selected paths. PHP implementor grouping and cost counters are unavailable."
+reason = "Lookahead indexes selected paths. Visit counts use expanded selections. PHP implementor grouping is unavailable."
 
 [[ability]]
 # __construct, getFieldSelection, getFieldSelectionWithAliases, lookAhead
@@ -1681,48 +1693,48 @@ reason = "Resolvers receive the native selection tree and typed context. PHP ref
 id = "graphql.type.definition.scalartype"
 upstream = "GraphQL\\Type\\Definition\\ScalarType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # serialize, parseValue, parseLiteral
 id = "graphql.type.definition.stringtype"
 upstream = "GraphQL\\Type\\Definition\\StringType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/scalars.rs::coercion_stages"]
 
 [[ability]]
 # int, float, string, boolean, id, listOf, nonNull, builtInTypes, builtInScalars, getStandardTypes, overrideStandardTypes, isBuiltInScalar, isBuiltInScalarName, isInputType, getNamedType, isOutputType, isLeafType, isCompositeType, isAbstractType, getNullableType, toString, __toString, jsonSerialize
 id = "graphql.type.definition.type"
 upstream = "GraphQL\\Type\\Definition\\Type"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, isPossibleType, getTypes, resolveValue, resolveType, assertValid, astNode, extensionASTNodes
 id = "graphql.type.definition.uniontype"
 upstream = "GraphQL\\Type\\Definition\\UnionType"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::resolution"]
 
 [[ability]]
 id = "graphql.type.definition.unmodifiedtype"
 upstream = "GraphQL\\Type\\Definition\\UnmodifiedType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, getName, resolve
 id = "graphql.type.definition.unresolvedfielddefinition"
 upstream = "GraphQL\\Type\\Definition\\UnresolvedFieldDefinition"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # getWrappedType, getInnermostType
 id = "graphql.type.definition.wrappingtype"
 upstream = "GraphQL\\Type\\Definition\\WrappingType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # getIntrospectionQuery, fromSchema, isIntrospectionType, getTypes, _schema, _type, _typeKind, _field, _inputValue, _enumValue, _directive, _directiveLocation, schemaMetaFieldDef, typeMetaFieldDef, typeNameMetaFieldDef, resetCachedInstances
@@ -1736,7 +1748,7 @@ tests = ["conformance/cases/graphql.json#type"]
 id = "graphql.type.schema"
 upstream = "GraphQL\\Type\\Schema"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # create, getDescription, setDescription, getQuery, setQuery, getMutation, setMutation, getSubscription, setSubscription, getTypes, setTypes, getScalarOverrides, setScalarOverrides, getDirectives, setDirectives, getSchemaDirectives, setSchemaDirectives, getTypeLoader, setTypeLoader, getAssumeValid, setAssumeValid, getAstNode, setAstNode, getExtensionASTNodes, setExtensionASTNodes
@@ -1756,7 +1768,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::contracts"]
 id = "graphql.type.typekind"
 upstream = "GraphQL\\Type\\TypeKind"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, validate
@@ -1777,7 +1789,7 @@ reason = "Typed literal and array conversion use native nodes. PHP source object
 id = "graphql.utils.astdefinitionbuilder"
 upstream = "GraphQL\\Utils\\ASTDefinitionBuilder"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # findBreakingChanges, findRemovedTypes, findTypesThatChangedKind, findFieldsThatChangedTypeOnObjectOrInterfaceTypes, findFieldsThatChangedTypeOnInputObjectTypes, findTypesRemovedFromUnions, findValuesRemovedFromEnums, findArgChanges, findInterfacesRemovedFromObjectTypes, findRemovedDirectives, findRemovedDirectiveArgs, findRemovedArgsForDirectives, findAddedNonNullDirectiveArgs, findAddedArgsForDirective, findRemovedDirectiveLocations, findRemovedLocationsForDirective, findDangerousChanges, findValuesAddedToEnums, findInterfacesAddedToObjectTypes, findTypesAddedToUnions
@@ -1798,14 +1810,14 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip"]
 id = "graphql.utils.buildschema"
 upstream = "GraphQL\\Utils\\BuildSchema"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # __construct, objects, interfaces
 id = "graphql.utils.interfaceimplementations"
 upstream = "GraphQL\\Utils\\InterfaceImplementations"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::resolution"]
 
 [[ability]]
 # __construct
@@ -1833,7 +1845,7 @@ reason = "Applications supply typed callbacks, native enum values, logging and r
 id = "graphql.utils.pairset"
 upstream = "GraphQL\\Utils\\PairSet"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["conformance/cases/graphql.json#validate-overlappingfieldscanbemerged"]
 
 [[ability]]
 # unwrap, unpad
@@ -1875,7 +1887,7 @@ reason = "The visitor exposes the current typed scope. PHP stack getters and enu
 id = "graphql.utils.utils"
 upstream = "GraphQL\\Utils\\Utils"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # coerceInputValue
@@ -1903,7 +1915,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_
 id = "graphql.validator.rules.customvalidationrule"
 upstream = "GraphQL\\Validator\\Rules\\CustomValidationRule"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::rule_selection"]
 
 [[ability]]
 # __construct, setEnabled, getVisitor, introspectionDisabledMessage
@@ -2057,7 +2069,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_providedr
 id = "graphql.validator.rules.querycomplexity"
 upstream = "GraphQL\\Validator\\Rules\\QueryComplexity"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_options"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::operation_defaults", "crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_rules"]
 
 [[ability]]
 # __construct, getVisitor, getMaxQueryDepth, setMaxQueryDepth, maxQueryDepthErrorMessage
@@ -2070,7 +2082,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_
 id = "graphql.validator.rules.querysecurityrule"
 upstream = "GraphQL\\Validator\\Rules\\QuerySecurityRule"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::policy"]
 
 [[ability]]
 # getVisitor, noSubselectionAllowedMessage, requiredSubselectionMessage
@@ -2203,7 +2215,7 @@ tests = ["conformance/cases/graphql.json#validate-variablesinallowedposition"]
 id = "graphql.validator.sdlvalidationcontext"
 upstream = "GraphQL\\Validator\\SDLValidationContext"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::schema_rules"]
 
 [[ability]]
 id = "graphql.validator.validationaborted"
@@ -2316,7 +2328,7 @@ tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard"]
 id = "rebing.graphql.error.validationerror"
 upstream = "Rebing\\GraphQL\\Error\\ValidationError"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::validation_and_policy", "crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
 id = "rebing.graphql.exception.schemanotfound"
@@ -2405,42 +2417,42 @@ tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes"]
 id = "rebing.graphql.support.documentvalidationgate"
 upstream = "Rebing\\GraphQL\\Support\\DocumentValidationGate"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::validation_and_policy", "crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
 # toType
 id = "rebing.graphql.support.enumtype"
 upstream = "Rebing\\GraphQL\\Support\\EnumType"
 status = "covered"
-tests = ["conformance/cases/graphql.json#read"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip", "conformance/cases/graphql.json#read"]
 
 [[ability]]
 # handle, resolve
 id = "rebing.graphql.support.executionmiddleware.abstractexecutionmiddleware"
 upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\AbstractExecutionMiddleware"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::route_context", "crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
 
 [[ability]]
 # __construct, handle
 id = "rebing.graphql.support.executionmiddleware.addauthusercontextvaluemiddleware"
 upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\AddAuthUserContextValueMiddleware"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server/tests/async.rs::route_context"]
+tests = ["crates/laravel-rust-graphql-server/tests/transport.rs::multipart"]
 
 [[ability]]
 # __construct, handle
 id = "rebing.graphql.support.executionmiddleware.automaticpersistedqueriesmiddleware"
 upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\AutomaticPersistedQueriesMiddleware"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::server_options"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
 
 [[ability]]
 # __construct, handle
 id = "rebing.graphql.support.executionmiddleware.graphqlexecutionmiddleware"
 upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\GraphqlExecutionMiddleware"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::route_context", "crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
 
 [[ability]]
 # handle
@@ -2468,7 +2480,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::server_opt
 id = "rebing.graphql.support.executionmiddleware.validateoperationparamsmiddleware"
 upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\ValidateOperationParamsMiddleware"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
 
 [[ability]]
 id = "rebing.graphql.support.facades.graphql"
@@ -2481,7 +2493,7 @@ reason = "Applications supply typed callbacks, native enum values, logging and r
 id = "rebing.graphql.support.field"
 upstream = "Rebing\\GraphQL\\Support\\Field"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::validation_and_policy", "crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
 # toType
@@ -2502,7 +2514,7 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_poli
 id = "rebing.graphql.support.middleware"
 upstream = "Rebing\\GraphQL\\Support\\Middleware"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::route_context", "crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
 
 [[ability]]
 # __construct, using, handle
@@ -2515,14 +2527,14 @@ reason = "The guard implements the default decision tree. Supply framework middl
 id = "rebing.graphql.support.mutation"
 upstream = "Rebing\\GraphQL\\Support\\Mutation"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+tests = ["conformance/cases/graphql.json#write", "crates/laravel-rust-graphql-server-core/tests/deferred.rs::sibling_schedule"]
 
 [[ability]]
 # __construct, getOriginalInput, isReadOnly, getParsedQuery, setParsedQuery
 id = "rebing.graphql.support.operationparams"
 upstream = "Rebing\\GraphQL\\Support\\OperationParams"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::input_values"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
 
 [[ability]]
 # __construct
@@ -2549,7 +2561,7 @@ tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 id = "rebing.graphql.support.rules"
 upstream = "Rebing\\GraphQL\\Support\\Rules"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::validation_and_policy", "crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
 # __construct, get
@@ -2626,7 +2638,7 @@ tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 id = "rebing.graphql.support.uniontype"
 upstream = "Rebing\\GraphQL\\Support\\UnionType"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::resolution"]
 
 [[ability]]
 # __construct, serialize, parseValue, parseLiteral, toType

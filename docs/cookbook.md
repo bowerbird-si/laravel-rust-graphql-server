@@ -41,6 +41,8 @@ names never become column names.
 ## Accept one file
 
 Register `upload_route` on a separate POST path. Declare `scalar Upload` in the schema.
+For authenticated uploads, register `upload_route_with(router, path, schema, vec![auth_user::<User>()])`.
+Read `field.context::<RequestContext>()` in the policy and `field.context::<Upload>()` in the resolver.
 Send multipart fields named `operations`, `map` and `0`. Set the variable to null in
 the operations document and map part zero with `{"0":["variables.file"]}`.
 In the resolver, require `field.context::<Upload>()` and check its variable name.
@@ -97,7 +99,7 @@ A mutation finishes each top-level field before starting the next one.
 ## Configure a schema
 
 Use `headers` for constant response headers, `max_batch_size` for the batch ceiling,
-and `execution_budget` to set the per-operation work limit. Set a field's complexity
+and `execution_budget` to set the per-request work limit. Set a field's complexity
 callback to account for a requested page size as well as the child selection.
 Use the [security guide](security.md) when enabling GET, cookie authentication or
 persisted operations.

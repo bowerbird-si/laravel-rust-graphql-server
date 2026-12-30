@@ -12,20 +12,22 @@ Set transport limits before the framework buffers a request and authorize every 
 | Parser tokens | 4,096 |
 | Parser nesting and selection traversal | 48 |
 | Field depth | 13 |
-| Complexity per operation, one per expanded field | 500 |
+| Complexity per HTTP request, one per expanded field | 500 |
 | Field visits across the document | 1,000 |
 | Aliases | 100 |
 | Named spread visits | 128 |
 | Selection work including repeated response keys | 4,096 |
-| Execution work per operation | 1,000,000 units |
-| Introspection work per operation | 1,000,000 separate units |
+| Execution work per HTTP request | 1,000,000 units |
+| Introspection work per HTTP request | 1,000,000 separate units |
 | Batch length when enabled | 10 |
 | Validation work | 32,768 units |
 | Document or execution errors | 100 |
 | Variable errors | 50 plus the stop message |
 
 Execution counts reachable fragment selections. Each repeated response key adds the
-number of previous visits in its selection set to the work count. Each operation in a batch receives its own budget.
+number of previous visits in its selection set to the work count. Batch entries share the execution, introspection and complexity allowances in request order.
+Use `execution_budget` and `query_max_complexity` to configure the shared limits.
+The introspection allowance is fixed. Each document is parsed and validated separately.
 The core permits introspection. The default Laravel routes disable `__type` and `__schema`.
 Debug output, batching and persisted queries start disabled.
 
