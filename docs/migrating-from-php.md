@@ -74,4 +74,4 @@ validation. Rules receive public input names. Apply a dotted alias such as
 indexed by input path. Return `__typename` on interface and union objects.
 Keep request-specific authorization and data loaders out of the schema registry.
 
-Rust accepts one file per multipart route. Use separate requests for multiple files.
+Rust binds multipart parts numbered 0 through 9 to variables, list entries and input fields.

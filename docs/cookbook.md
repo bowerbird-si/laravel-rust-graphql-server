@@ -38,16 +38,42 @@ Use `columns` inside the resolver. Pass the primary key and a static mapping suc
 `select` method. The application chooses the database driver. Aliases and fragment
 names never become column names.
 
-## Accept one file
+## Accept files
 
-Register `upload_route` on a separate POST path. Declare `scalar Upload` in the schema.
-For authenticated uploads, register `upload_route_with(router, path, schema, vec![auth_user::<User>()])`.
-Read `field.context::<RequestContext>()` in the policy and `field.context::<Upload>()` in the resolver.
-Send multipart fields named `operations`, `map` and `0`. Set the variable to null in
-the operations document and map part zero with `{"0":["variables.file"]}`.
-In the resolver, require `field.context::<Upload>()` and check its variable name.
-The file is a Laravel uploaded file. Copy it to application storage before the last
-request handle is dropped.
+Register the schema in the web group when you use cookie sessions. The group
+applies Laravel's CSRF checks. Supply your application's authenticated user type
+and attach `auth_user::<User>()` to `Bindings.execution` for policies that read it.
+
+```rust
+use laravel::Application;
+use laravel_rust_graphql_server::{Builder, Upload, Error, provider::*};
+use serde_json::json;
+
+fn application() -> Application {
+    Application::configure().with_routing(|routing, _| {
+        routing.web(|router| {
+            let mut api = GraphQL::new(Config::default());
+            let schema = Builder::default()
+                .sdl("scalar Upload type Query{ok:Boolean} type Mutation{size(file:Upload!):Int}")
+                .resolve("Mutation.size", |field| {
+                    let file = field.context::<Upload>()
+                        .and_then(|files| files.get(&field.arguments["file"]))
+                        .ok_or_else(|| Error::Client("File required".into(), json!(null)))?;
+                    Ok(json!(file.size()))
+                });
+            api.add_schema("default", Bindings::default(), schema).unwrap();
+            api.register(router).unwrap();
+        });
+    }).create()
+}
+```
+
+POST a multipart form to `/graphql` with the usual CSRF token header. Send
+`operations` as `{"query":"mutation($x:Upload!){size(file:$x)}","variables":{"x":null}}`,
+`map` as `{"0":["variables.x"]}` and the file as part `0`. Use a null placeholder
+for every path, including `variables.files.0` and `variables.input.file`.
+For a single file, `Upload.file` also gives you the first part. Save files before
+the request and its file handles go out of scope. See [upload limits](security.md).
 
 ## Validate a custom scalar
 

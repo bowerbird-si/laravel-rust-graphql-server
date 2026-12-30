@@ -181,7 +181,7 @@ tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::selection"]
 id = "uploads"
 upstream = "Multipart operations and Upload scalar"
 status = "covered"
-tests = ["crates/laravel-rust-graphql-server/tests/transport.rs::multipart", "crates/laravel-rust-graphql-server/src/lib.rs::upload_mapping"]
+tests = ["crates/laravel-rust-graphql-server/tests/transport.rs::schema_uploads", "crates/laravel-rust-graphql-server/tests/transport.rs::multipart", "crates/laravel-rust-graphql-server/src/lib.rs::upload_mapping"]
 
 [[ability]]
 id = "middleware"
@@ -649,7 +649,7 @@ reason = "GET always uses read-only operation selection, even if the application
 id = "upload-binding"
 upstream = "UploadType multipart variable mapping"
 status = "diverged"
-reason = "Laravel binds a single file to a top-level variable on a dedicated route."
+reason = "Laravel binds up to ten numbered file parts on schema routes."
 
 [[ability]]
 id = "auth-user"
@@ -2645,4 +2645,4 @@ tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::resolution"]
 id = "rebing.graphql.support.uploadtype"
 upstream = "Rebing\\GraphQL\\Support\\UploadType"
 status = "diverged"
-reason = "Laravel binds a single file to a top-level variable on a dedicated route."
+reason = "Laravel binds up to ten numbered file parts on schema routes."

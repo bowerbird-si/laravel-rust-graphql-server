@@ -7,7 +7,7 @@ Use Rust 1.99 or later and Laravel 0.7. Install the package in your application.
 ```toml
 [dependencies]
 serde_json = "1"
-laravel-rust-graphql-server = { git = "https://github.com/bowerbird-si/laravel-rust-graphql-server" }
+laravel-rust-graphql-server = "0.1.0"
 ```
 
 ```rust

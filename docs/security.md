@@ -18,16 +18,16 @@ Set transport limits before the framework buffers a request and authorize every 
 | Named spread visits | 128 |
 | Selection work including repeated response keys | 4,096 |
 | Execution work per HTTP request | 1,000,000 units |
-| Introspection work per HTTP request | 1,000,000 separate units |
+| Introspection work per HTTP request | 2,000,000 separate units |
 | Batch length when enabled | 10 |
 | Validation work | 32,768 units |
 | Document or execution errors | 100 |
 | Variable errors | 50 plus the stop message |
 
 Execution counts reachable fragment selections. Each repeated response key adds the
-number of previous visits in its selection set to the work count. Batch entries share the execution, introspection and complexity allowances in request order.
+number of previous visits in its selection set to the work count. Batch entries share the validation, execution, introspection and complexity allowances in request order.
 Use `execution_budget` and `query_max_complexity` to configure the shared limits.
-The introspection allowance is fixed. Each document is parsed and validated separately.
+Set `introspection_budget` separately. Exhausting it leaves ordinary fields available in later entries.
 The core permits introspection. The default Laravel routes disable `__type` and `__schema`.
 Debug output, batching and persisted queries start disabled.
 
@@ -65,6 +65,8 @@ Map selected names to known database columns and enforce permissions in the reso
 
 Report concerns through the [security policy](../SECURITY.md).
 
-The separate multipart route accepts one file of up to 2 MiB. Apply a body limit at
-the router as well. Check the uploaded content before saving it. Require the
-request-scoped `Upload` value instead of trusting a client-supplied variable.
+The schema settings `max_upload_bytes` and `max_upload_files` default to 2 MiB
+and ten files. Set a file count from 1 to 10. For a 5 MiB file, allow 6 MiB
+(6291456 bytes) for the upload and its metadata. Framework limits still apply.
+Rust counts file data, operations and mapping. Laravel also limits the entire form.
+Require a file from the request, inspect its contents and choose your own storage name.

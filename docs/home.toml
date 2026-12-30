@@ -1,0 +1,19 @@
+tagline = "Serve GraphQL queries and mutations in Laravel for Rust."
+lead = "Build a schema from code or SDL and serve it on a Laravel route. Start with one query, then add field policies, validation and deferred database reads."
+install = "cargo add laravel-rust-graphql-server@0.1.0"
+
+[[feature]]
+title = "Named schemas"
+text = "Give each API its own route, middleware and persisted query store."
+
+[[feature]]
+title = "Field policies"
+text = "Apply access checks to concrete fields or share a policy across implementations of an interface."
+
+[[feature]]
+title = "Deferred reads"
+text = "Collect keys across nested lists before loading related rows."
+
+[[feature]]
+title = "Multipart uploads"
+text = "Map file parts to variables, list elements or nested inputs on the same endpoint as JSON queries."

@@ -1,7 +1,7 @@
 # laravel-rust-graphql-server
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-graphql-server/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-graphql-server/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-graphql-server/blob/main/docs/index.md) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%2047%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-graphql-server/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-graphql-server/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-graphql-server?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-graphql-server) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-graphql-server?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-graphql-server) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%2047%20fixtures-green?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`rebing/graphql-laravel`](https://github.com/rebing/graphql-laravel): build a GraphQL schema and serve queries and mutations in Laravel.
@@ -9,14 +9,12 @@ Rust port of [`rebing/graphql-laravel`](https://github.com/rebing/graphql-larave
 It aims to produce the same output as the PHP package on Laravel for Rust, and is tested against fixtures
 that PHP itself generates.
 
-**Status:** in development, not released yet.
-
 ## Quick start
 
 ```toml
 [dependencies]
 serde_json = "1"
-laravel-rust-graphql-server = { git = "https://github.com/bowerbird-si/laravel-rust-graphql-server" }
+laravel-rust-graphql-server = "0.1.0"
 ```
 
 ```rust
@@ -58,9 +56,9 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
 The ports use a request-local promise queue and typed application callbacks.
 PHP container injection, runtime reflection, global warning handlers and PHP event
 loops have no direct equivalent. Configure routes, validation and tracing in the
-application. GET always runs read-only. Rust accepts one file per multipart route. Use separate requests for multiple files.
-Use `upload_route_with` and `auth_user::<User>()` for authenticated uploads.
-Batches share the execution, introspection and complexity limits. Complexity callbacks
+application. GET always runs read-only. Rust binds multipart parts numbered 0 through 9 to variables, list entries and input fields.
+Install `auth_user::<User>()` on the schema for authenticated uploads.
+Batches share the validation, execution, introspection and complexity limits. Complexity callbacks
 receive coerced arguments with defaults. Register resolvers on concrete objects
 and policies on objects or interfaces. Lookahead counts expanded field and fragment visits.
 Subscription operations execute once. Neither PHP package supplies a streaming transport.
@@ -93,7 +91,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-graphql-server/blob
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-59 tests · 47 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
+62 tests · 47 PHP fixtures · 3 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

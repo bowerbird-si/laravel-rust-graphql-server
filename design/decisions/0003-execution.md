@@ -11,7 +11,7 @@ Resolvers and policies may borrow the field for a boxed future. The request
 future owns the work and polls it on the caller's runtime. Dropping the future
 drops the queue and pending fields. Synchronous callbacks run to completion.
 Use the synchronous entry point only with callbacks that need no async runtime.
-The upload endpoint supplies both `Upload` and `RequestContext`. Use `upload_route_with` to install the same authentication middleware as the JSON route.
+Multipart requests on schema routes supply both `Upload` and `RequestContext` and use the schema middleware. The separate `upload_route_with` helper remains available.
 
 One queue serves all list rows and object branches in an operation. Ready fields
 run before the next deferred wave. Response keys keep document order. Top-level
