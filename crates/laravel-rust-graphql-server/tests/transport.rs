@@ -9,7 +9,8 @@ use laravel::{
 use laravel_rust_graphql_server::{
     Builder, Error, Upload,
     provider::{Bindings, Config, GraphQL, SchemaConfig},
-    upload_route,
+    provider::{RequestContext, auth_user},
+    upload_route_with,
 };
 use serde_json::{Value, json};
 #[tokio::test]
@@ -19,10 +20,21 @@ async fn multipart() {
         .with_config(|config, _| {
             config.app.key = Some(Encrypter::generate_key(Cipher::Aes256Cbc));
         })
+        .with_services(|app| {
+            app.instance(Users);
+        })
+        .with_auth(|auth, _| {
+            auth.session::<Users>();
+        })
         .with_routing(|routing, _| {
             routing.routes(|router| {
                 let schema = Builder::default()
                     .sdl("scalar Upload type Query{number:Int} type Mutation{size(file:Upload!):Int}")
+                    .policy("Mutation.size", |f| {
+                        Ok(f.context::<RequestContext>().is_some_and(|ctx| {
+                            ctx.request.uri().path() == "/upload" && ctx.user::<Member>().is_some()
+                        }))
+                    })
                     .resolve("Mutation.size", |f| {
                         let upload = f
                             .context::<Upload>()
@@ -31,7 +43,7 @@ async fn multipart() {
                     })
                     .build()
                     .unwrap();
-                upload_route(router, "/upload", schema);
+                upload_route_with(router, "/upload", schema, vec![auth_user::<Member>()]);
                 let mut config = Config::default();
                 config.schemas.insert(
                     "default".into(),
@@ -67,6 +79,7 @@ async fn multipart() {
         .assert_ok()
         .assert_json(reference[2][1].clone());
     app.post("/upload")
+        .acting_as(&Member)
         .form([
             (
                 "operations",
@@ -78,4 +91,81 @@ async fn multipart() {
         .await
         .assert_ok()
         .assert_json(reference[10][1].clone());
+}
+
+use laravel::{
+    auth::{Authenticatable, UserProvider},
+    hash::PasswordHash,
+};
+#[derive(Clone)]
+struct Member;
+impl Authenticatable for Member {
+    type Id = u64;
+    fn auth_id(&self) -> u64 {
+        7
+    }
+    fn auth_password(&self) -> Option<&PasswordHash> {
+        None
+    }
+    fn remember_token(&self) -> Option<&str> {
+        None
+    }
+}
+#[derive(Default)]
+struct Users;
+impl UserProvider for Users {
+    type User = Member;
+    async fn find(&self, id: &u64) -> laravel::Result<Option<Member>> {
+        Ok((*id == 7).then_some(Member))
+    }
+    async fn find_for_login(&self, _: &str) -> laravel::Result<Option<Member>> {
+        Ok(None)
+    }
+    async fn update_password(&self, _: &Member, _: &PasswordHash) -> laravel::Result<()> {
+        Ok(())
+    }
+    async fn update_remember_token(&self, _: &Member, _: &str) -> laravel::Result<()> {
+        Ok(())
+    }
+}
+
+#[tokio::test]
+async fn csrf_guard() {
+    let app = Application::configure()
+        .replace_env(Env::default())
+        .with_config(|config, _| {
+            config.app.key = Some(Encrypter::generate_key(Cipher::Aes256Cbc));
+        })
+        .with_routing(|routing, _| {
+            routing.routes(|router| {
+                let mut config = Config::default();
+                config.schemas.insert(
+                    "default".into(),
+                    SchemaConfig {
+                        csrf_guard: true,
+                        method: vec!["GET".into(), "POST".into()],
+                        ..Default::default()
+                    },
+                );
+                let mut api = GraphQL::new(config);
+                api.add_schema(
+                    "default",
+                    Bindings::default(),
+                    Builder::default()
+                        .sdl("type Query{x:Int}")
+                        .resolve("Query.x", |_| Ok(json!(1))),
+                )
+                .unwrap();
+                api.register(router).unwrap();
+            });
+        })
+        .create();
+    app.get("/graphql?query=%7Bx%7D")
+        .await
+        .assert_json(json!({"message":"GET requests are not allowed by CSRF guard"}));
+    app.post("/graphql")
+        .json(json!({"query":"{x}"}))
+        .await
+        .assert_ok()
+        .assert_json(json!({"data":{"x":1}}));
 }

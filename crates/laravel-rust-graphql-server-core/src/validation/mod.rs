@@ -1,6 +1,7 @@
 //! DocumentValidator rules translated from webonyx/graphql-php 15.54.6 (MIT).
 mod conflicts;
 mod cost;
+pub(crate) use cost::operation_cost;
 mod fragments;
 mod values;
 use crate::{
@@ -37,10 +38,6 @@ pub type Rule = fn(&Schema, &Node) -> Vec<Error>;
 /// Rule selection and query restrictions.
 #[derive(Default)]
 pub struct Options {
-    /// Application complexity overrides by qualified field name.
-    pub costs: HashMap<String, crate::Complexity>,
-    /// Supplied variable values used in complexity callbacks.
-    pub inputs: serde_json::Value,
     /// Optional allowlist of rule names.
     pub rules: Option<HashSet<String>>,
     /// Additional application rules.

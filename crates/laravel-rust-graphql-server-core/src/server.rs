@@ -224,7 +224,9 @@ impl Server {
                     return invalid();
                 };
                 let mut results = vec![];
-                for req in requests {
+                let budget = Arc::new(crate::execute::Budget::new(&self.schema));
+                for mut req in requests {
+                    req.batch = Some(budget.clone());
                     results.push(self.run(req, false, context.clone()).await)
                 }
                 Value::Array(results)

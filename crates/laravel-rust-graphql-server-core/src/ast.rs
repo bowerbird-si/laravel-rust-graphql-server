@@ -26,6 +26,9 @@ impl Schema {
             return Err("Invalid input value".into());
         }
         let value = exec.literal(t, v, 0);
+        if exec.exhausted() {
+            return Err(LIMIT.into());
+        }
         if value.is_null() && t.kind == "NonNullType" {
             Err("Expected non-null value".into())
         } else {

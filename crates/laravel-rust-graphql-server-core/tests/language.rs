@@ -92,3 +92,46 @@ fn source_and_fragments() {
     assert_eq!(err.column, 3);
     assert_eq!(lex("\"\\uD800\"", 0).unwrap_err().column, 9);
 }
+
+#[test]
+fn document_nodes() {
+    let source = r#"schema { query: Query }
+extend schema { mutation: Write }
+directive @tag(v: Int) repeatable on FIELD | SCALAR
+scalar Date
+extend scalar Date @tag
+enum E { ONE }
+extend enum E { TWO }
+input Input { e: E }
+extend input Input { n: Int }
+interface Named { name: String }
+extend interface Named { title: String }
+"""A book"""
+type Book implements Named { name: String }
+extend type Book { title: String }
+type Write { set: Int }
+union Result = Book
+extend union Result = Write
+type Query { find(x: [Input!]!): Result }
+query Find($e:E=ONE){ find(x:[{e:$e,n:1}]) @tag(v:2) { ...B ... on Book { title } } }
+fragment B on Book { name(a:[true, null, 2.5, "ok", TWO]) }
+"#;
+    let doc = parse(source, Options::default()).unwrap();
+    let printed = print(&doc);
+    assert_eq!(print(&parse(&printed, Options::default()).unwrap()), printed);
+    for token in [
+        "extend schema",
+        "extend scalar",
+        "extend union",
+        "extend enum",
+        "extend input",
+        "extend type",
+        "extend interface",
+        "2.5",
+        "null",
+        "...B",
+        "@tag",
+    ] {
+        assert!(printed.contains(token), "{printed}");
+    }
+}

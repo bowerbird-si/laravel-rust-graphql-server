@@ -70,12 +70,21 @@ pub struct Request {
     #[serde(skip)]
     pub(crate) http: bool,
     #[serde(skip)]
+    batch: Option<Arc<execute::Budget>>,
+    #[serde(skip)]
+    extra: Option<Arc<dyn std::any::Any + Send + Sync>>,
+    #[serde(skip)]
     context: Option<Arc<dyn std::any::Any + Send + Sync>>,
 }
 impl Request {
     /// Supply trusted request-scoped state, such as a user or an uploaded file.
     pub fn context(mut self, state: impl std::any::Any + Send + Sync) -> Self {
         self.context = Some(Arc::new(state));
+        self
+    }
+    /// Attach additional typed state alongside the primary context.
+    pub fn extra_context(mut self, state: impl std::any::Any + Send + Sync) -> Self {
+        self.extra = Some(Arc::new(state));
         self
     }
     /// Create an operation, for example `Request::new("{ hello }")`.
@@ -101,6 +110,7 @@ pub struct Field<'a> {
     pub object_type: &'a str,
     /// Name of the requested field.
     pub name: &'a str,
+    extra: Option<&'a (dyn std::any::Any + Send + Sync)>,
     context: Option<&'a (dyn std::any::Any + Send + Sync)>,
 }
 impl Field<'_> {
@@ -114,7 +124,9 @@ impl Field<'_> {
     }
     /// Read state supplied by Request::context.
     pub fn context<T: std::any::Any>(&self) -> Option<&T> {
-        self.context?.downcast_ref::<T>()
+        self.context
+            .and_then(|v| v.downcast_ref::<T>())
+            .or_else(|| self.extra?.downcast_ref::<T>())
     }
 }
 
@@ -376,6 +388,14 @@ impl Builder {
             .chain(self.hooks.policies.keys())
             .chain(self.hooks.complexity.keys())
         {
+            if (self.resolvers.contains_key(key) || self.promises.contains_key(key))
+                && key
+                    .split_once('.')
+                    .and_then(|(typ, _)| parsed.lookup(typ))
+                    .is_some_and(|d| d.value == "interface")
+            {
+                return Err(format!("Resolver requires an object field: {key}"));
+            }
             if key
                 .split_once('.')
                 .and_then(|(typ, k)| {
@@ -534,6 +554,8 @@ impl Schema {
 /// Field names selected beneath a resolver, merged across aliases.
 #[derive(Default, Debug)]
 pub struct QueryPlan {
+    /// Fields and fragments visited before merging response keys.
+    pub visits: usize,
     /// Child selections by field name.
     pub children: std::collections::BTreeMap<String, QueryPlan>,
     owners: std::collections::BTreeSet<String>,

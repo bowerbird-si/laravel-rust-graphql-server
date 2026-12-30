@@ -248,3 +248,109 @@ fn shared_arguments() {
     let metadata = schema.execute(Request::new("{__schema{queryType{name}}}"));
     assert_eq!(metadata["data"]["__schema"]["queryType"]["name"], "Query");
 }
+
+#[test]
+fn look_ahead_counter() {
+    let schema = Builder::default()
+        .sdl("type Query{row:Row} type Row{x:Int}")
+        .resolve("Query.row", |f| {
+            assert_eq!(f.look_ahead().visits, 3);
+            assert_eq!(f.plan.children.len(), 1);
+            Ok(json!({"x":1}))
+        })
+        .build()
+        .unwrap();
+    assert_eq!(
+        schema.execute(Request::new("{row{x ...F}} fragment F on Row{x}"))["data"]["row"]["x"],
+        1
+    );
+}
+#[test]
+fn operation_defaults() {
+    fn size(a: &Value) -> usize {
+        (a["n"].as_u64().unwrap() + a["p"]["first"].as_u64().unwrap()) as usize
+    }
+    let s = Builder::default()
+        .sdl("input P{first:Int=3} type Query{x(n:Int=4,p:P={}):Int}")
+        .field_complexity("Query.x", |_, a| size(a))
+        .resolve("Query.x", |f| Ok(json!(size(&f.arguments))))
+        .build()
+        .unwrap()
+        .limits(13, 10)
+        .unwrap();
+    for q in [
+        "query($n:Int=9){x(n:$n)}",
+        "query($p:P={first:8}){x(p:$p)}",
+        "query($n:Int=8){x(p:{first:$n})}",
+    ] {
+        let out = s.execute(Request::new(q));
+        assert!(out.to_string().contains("got 12."), "{out}");
+    }
+    let out = Server::new(s).batch(true).handle(
+        "POST",
+        "application/json",
+        br#"[{"query":"{x}"},{"query":"query($p:P){x(p:$p)}","variables":{"p":{"first":3}}}]"#,
+    );
+    assert!(out.to_string().contains("should be 3 but got 7."), "{out}");
+    assert!(
+        Builder::default()
+            .sdl("interface Node{x:Int} type Query implements Node{x:Int}")
+            .resolve("Node.x", |_| Ok(json!(1)))
+            .build()
+            .is_err()
+    );
+}
+
+#[test]
+fn list_arguments() {
+    let elements = Arc::new(AtomicUsize::new(0));
+    let total = elements.clone();
+    let schema = Builder::default()
+        .sdl("scalar JSON type Query{rows:[Row]} type Row{x(v:JSON):Int}")
+        .resolve("Query.rows", |_| Ok(json!(vec![json!({}); 1000])))
+        .resolve_async("Row.x", move |f| {
+            total.fetch_add(f.arguments["v"].as_array().unwrap().len(), Ordering::Relaxed);
+            Box::pin(async move {
+                let mut pending = true;
+                futures::future::poll_fn(|cx| {
+                    if std::mem::take(&mut pending) {
+                        cx.waker().wake_by_ref();
+                        std::task::Poll::Pending
+                    } else {
+                        std::task::Poll::Ready(())
+                    }
+                })
+                .await;
+                Ok(json!(f.arguments["v"].as_array().unwrap().len()))
+            })
+        })
+        .build()
+        .unwrap();
+    let selections = (0..20).map(|i| format!("a{i}:rows{{...F}}")).collect::<String>();
+    let query = format!(
+        "{{{selections}}} fragment F on Row{{x(v:[{}])}}",
+        "0 ".repeat(3000)
+    );
+    let out = schema.execute(Request::new(query));
+    assert!(out.to_string().contains("execution_budget"));
+    let bytes = elements.load(Ordering::Relaxed) * std::mem::size_of::<Value>();
+    assert!(bytes > 0 && bytes <= 64 * 1024 * 1024);
+}
+
+#[test]
+fn batch_work() {
+    let schema = Builder::default()
+        .sdl("type Query{x:Int}")
+        .resolve("Query.x", |_| Ok(json!(1)))
+        .build()
+        .unwrap()
+        .execution_budget(8)
+        .unwrap();
+    let out = Server::new(schema).batch(true).handle(
+        "POST",
+        "application/json",
+        br#"[{"query":"{x}"},{"query":"{x}"},{"query":"{x}"},{"query":"{x}"},{"query":"{x}"}]"#,
+    );
+    assert_eq!(out[0]["data"]["x"], 1);
+    assert!(out[4].to_string().contains("execution_budget"));
+}

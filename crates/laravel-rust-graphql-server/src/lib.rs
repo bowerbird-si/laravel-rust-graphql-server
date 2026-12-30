@@ -126,15 +126,38 @@ impl UploadForm {
 
 /// Register a separate multipart route. Read the file with `field.context::<Upload>()`.
 pub fn upload_route(router: &mut Router, path: &str, schema: Schema) {
-    use laravel::validation::Valid;
+    upload_route_with(router, path, schema, vec![]);
+}
+
+/// Register an upload route with the same execution middleware as a named schema.
+pub fn upload_route_with(
+    router: &mut Router,
+    path: &str,
+    schema: Schema,
+    middleware: Vec<provider::Middleware>,
+) {
+    use laravel::validation::ValidRequest;
     let schema = Arc::new(schema.introspection(false));
-    router.post(path, move |Valid(form): Valid<UploadForm>| {
+    router.post(path, move |input: ValidRequest<UploadForm>| {
         let schema = schema.clone();
+        let middleware = middleware.clone();
         async move {
-            Json(match form.operation() {
-                Some(req) => schema.execute_async(req).await,
-                None => json!({"errors":[{"message":"Invalid upload."}]}),
-            })
+            let (form, request) = input.into_parts();
+            let operation = std::sync::Mutex::new(form.operation());
+            let mut run: provider::Handler = Arc::new(move |ctx| {
+                let schema = schema.clone();
+                let req = operation.lock().ok().and_then(|mut slot| slot.take());
+                Box::pin(async move {
+                    match req {
+                        Some(req) => schema.execute_async(req.extra_context(ctx)).await,
+                        None => json!({"errors":[{"message":"Invalid upload."}]}),
+                    }
+                })
+            });
+            for layer in middleware.into_iter().rev() {
+                run = layer(run)
+            }
+            Json(run(provider::RequestContext::new(request)).await)
         }
     });
 }

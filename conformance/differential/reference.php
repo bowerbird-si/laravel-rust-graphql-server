@@ -23,7 +23,16 @@ while ($line = fgets(STDIN)) {
         $type->getField('deferred')->resolveFn = static fn ($row) => new Deferred(static fn () => $row['value']);
         $type->getField('echo')->resolveFn = static fn ($row, $args) => $args['n'];
     }
-    $result = GraphQL::executeQuery($schema, $case['query'], $root, null, $case['variables']);
+    $rules = null;
+    if (isset($case['limit'])) {
+        $field = $schema->getQueryType()->getField('list');
+        $field->complexityFn = static fn ($child, $args) => $child + $args['first'] + $args['p']['first'];
+        $field->resolveFn = static fn ($root, $args) => $args['first'] + $args['p']['first'];
+        $rule = new \GraphQL\Validator\Rules\QueryComplexity($case['limit']);
+        $rule->setRawVariableValues($case['variables']);
+        $rules = [$rule];
+    }
+    $result = GraphQL::executeQuery($schema, $case['query'], $root, null, $case['variables'], null, null, $rules);
     $meta = GraphQL::executeQuery($schema, $case['intro']);
     echo json_encode([$result->toArray(), SchemaPrinter::doPrint($schema), $meta->toArray()],
         JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), "\n";

@@ -7,14 +7,14 @@ struct Metrics {
     cycle: bool,
 }
 impl Context<'_> {
-    fn charge_input(&self, v: &Node) -> bool {
-        if v.kind == "Variable" {
-            let weight = crate::values::weight(&self.options.inputs[v.name()]);
-            return (0..weight.div_ceil(16)).all(|_| self.charge());
-        }
-        v.children.iter().all(|n| self.charge_input(n))
-    }
-    fn measure(&self, n: &Node, memo: &mut HashMap<usize, Metrics>, level: usize, parent: &str) -> Metrics {
+    fn measure(
+        &self,
+        n: &Node,
+        memo: &mut HashMap<usize, Metrics>,
+        level: usize,
+        parent: &str,
+        ex: Option<&crate::Execution>,
+    ) -> Metrics {
         if let Some(m) = memo.get(&key(n)) {
             return *m;
         }
@@ -58,29 +58,22 @@ impl Context<'_> {
                     .unwrap_or(parent)
             };
             let mut m = sub
-                .map(|s| self.measure(s, memo, level + 1, next))
+                .map(|s| self.measure(s, memo, level + 1, next, ex))
                 .unwrap_or_default();
             if f.kind == "Field" {
                 m.nested += usize::from(sub.is_some());
                 m.cost = if f.name() == "__schema" || self.excluded(f) {
                     0
                 } else {
-                    if let Some(cost) = self.options.costs.get(&format!("{parent}.{}", f.name())) {
-                        let mut args = serde_json::json!({});
-                        for arg in def.into_iter().flat_map(|d| d.members("arguments")) {
-                            if let Some(v) = f
-                                .find("arguments", arg.name())
-                                .and_then(|a| a.child("value"))
-                                .or_else(|| arg.child("defaultValue"))
-                            {
-                                if !self.charge_input(v) {
-                                    return Metrics {
-                                        cost: usize::MAX,
-                                        ..Metrics::default()
-                                    };
-                                }
-                                args[arg.name()] = crate::values::raw(v, &self.options.inputs);
-                            }
+                    if let (Some(ex), Some(d)) = (ex, def)
+                        && let Some(cost) = ex.schema.hooks.complexity.get(&format!("{parent}.{}", f.name()))
+                    {
+                        let args = ex.args(d, f, "arguments", 0);
+                        if ex.exhausted() {
+                            return Metrics {
+                                cost: usize::MAX,
+                                ..Default::default()
+                            };
                         }
                         cost(m.cost, &args)
                     } else {
@@ -131,6 +124,7 @@ impl Context<'_> {
                 .get(&d.value)
                 .map(String::as_str)
                 .unwrap_or_default(),
+            None,
         );
         let depth = m.nested.saturating_sub(1);
         if !complexity && limit > 0 && (depth > limit || m.cycle) {
@@ -151,5 +145,51 @@ impl Context<'_> {
                 &[],
             )
         }
+    }
+}
+
+pub(crate) fn operation_cost<'a>(
+    ex: &crate::Execution<'a>,
+    op: &'a Node,
+    fragments: HashMap<&'a str, &'a Node>,
+) -> usize {
+    let options = Options {
+        variables: ex
+            .vars
+            .as_object()
+            .into_iter()
+            .flatten()
+            .filter_map(|(k, v)| Some((k.clone(), v.as_bool()?)))
+            .collect(),
+        ..Default::default()
+    };
+    let c = Context {
+        schema: &ex.schema.parsed,
+        options: &options,
+        errors: RefCell::new(vec![]),
+        fragments,
+        directives: HashMap::new(),
+        used: RefCell::default(),
+        visited: RefCell::default(),
+        uses: RefCell::default(),
+        owner: Cell::new(0),
+        budget: Cell::new(32768),
+        compared: RefCell::default(),
+    };
+
+    let Some(set) = op.child("selectionSet") else {
+        return 0;
+    };
+    let m = c.measure(
+        set,
+        &mut HashMap::new(),
+        0,
+        &ex.schema.parsed.roots[&op.value],
+        Some(ex),
+    );
+    if m.cycle || !c.errors.borrow().is_empty() {
+        usize::MAX
+    } else {
+        m.cost
     }
 }

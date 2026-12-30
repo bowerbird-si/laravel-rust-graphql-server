@@ -53,9 +53,10 @@ impl PrintOptions {
             }
         }
     }
-    fn render(&self, n: &Node) -> String {
+    fn render(&self, schema: &Schema, n: &Node) -> String {
         let mut v = n.clone();
         self.prepare(&mut v);
+        schema.expand_defaults(&mut v);
         print(&v)
     }
 }
@@ -82,7 +83,7 @@ impl Schema {
             let mut prefix = "schema".to_owned();
             if let Some(n) = schema {
                 if let Some(d) = n.child("description") {
-                    prefix = format!("{}\nschema", opt.render(d))
+                    prefix = format!("{}\nschema", opt.render(self, d))
                 }
                 if opt.include_applied_directives {
                     for d in n.members("directives") {
@@ -99,7 +100,7 @@ impl Schema {
                 continue;
             }
             if n.value == "directive" {
-                parts.push(opt.render(n));
+                parts.push(opt.render(self, n));
                 continue;
             }
             if Builtin::named(n.name()).is_some() || n.name().starts_with("__") {
@@ -110,7 +111,71 @@ impl Schema {
         if opt.sort_types {
             defs.sort_by(|a, b| a.name().cmp(b.name()))
         }
-        parts.extend(defs.into_iter().map(|n| opt.render(n)));
+        parts.extend(defs.into_iter().map(|n| opt.render(self, n)));
         parts.join("\n\n") + "\n"
+    }
+}
+
+impl Schema {
+    fn expand_defaults(&self, n: &mut Node) {
+        let typ = n.child("type").map(Node::name).unwrap_or_default().to_owned();
+        for child in &mut n.children {
+            if child.role == "defaultValue" {
+                let mut left = 32768;
+                self.fill_default(child, &typ, &mut left, 0)
+            } else {
+                self.expand_defaults(child)
+            }
+        }
+    }
+    fn fill_default(&self, v: &mut Node, typ: &str, left: &mut usize, depth: usize) {
+        if depth > 48 || *left == 0 {
+            return;
+        }
+        *left -= 1;
+        if v.kind == "ListValue" {
+            for item in &mut v.children {
+                self.fill_default(item, typ, left, depth + 1)
+            }
+            return;
+        }
+        if v.kind != "ObjectValue" {
+            return;
+        }
+        let Some(def) = self.lookup(typ) else { return };
+        for f in def.members("fields") {
+            if *left == 0 {
+                return;
+            }
+            if v.find("fields", f.name()).is_none() {
+                let (Some(name), Some(d)) = (f.child("name"), f.child("defaultValue")) else {
+                    continue;
+                };
+                let mut value = d.clone();
+                value.role = "value";
+                v.children.push(Node {
+                    kind: "ObjectField".into(),
+                    role: "fields",
+                    children: vec![name.clone(), value],
+                    loc: None,
+                    value: String::new(),
+                    block: false,
+                    repeatable: false,
+                });
+            }
+            if let Some(value) = v
+                .children
+                .iter_mut()
+                .find(|field| field.name() == f.name())
+                .and_then(|field| field.children.iter_mut().find(|n| n.role == "value"))
+            {
+                self.fill_default(
+                    value,
+                    f.child("type").map(Node::name).unwrap_or_default(),
+                    left,
+                    depth + 1,
+                )
+            }
+        }
     }
 }

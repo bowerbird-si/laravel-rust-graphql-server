@@ -3,7 +3,8 @@ import json
 import random
 import sys
 
-rng = random.Random(154546)
+offset = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+rng = random.Random(154546 + offset)
 pick = rng.choice
 intro = "{ __schema { queryType { name } types { name kind } } }"
 
@@ -112,6 +113,41 @@ input Options {{ count: Int! = 1 }}
                 variables=variables, intro=intro, row=name)
 
 
+
+def complexity(seed):
+    rand = random.Random(seed)
+    a, b, c, n = [rand.randint(1, 100) for _ in range(4)]
+    schema = f"""input Page {{ first:Int={a} }}
+    type Query {{ list(first:Int={b}, p:Page={{}}):Int }}"""
+    variables = {}
+    shape = seed % 8
+    if shape == 0:
+        query = "{list}"
+    elif shape == 1:
+        query = f"query($n:Int={c}){{list(first:$n)}}"
+    elif shape == 2:
+        query = f"query($n:Int={c}){{list(p:{{first:$n}})}}"
+    elif shape == 3:
+        query = f"query($p:Page={{first:{c}}}){{list(p:$p)}}"
+    elif shape == 4:
+        query = "query($p:Page={}){list(p:$p)}"
+    elif shape == 5:
+        query = "query($p:Page){list(p:$p)}"
+        variables = {"p": {"first": n}}
+    elif shape == 6:
+        query = "query($p:Page){list(p:$p)}"
+        variables = {"p": {}}
+    else:
+        query = f"query($n:Int={c}){{list(first:$n,p:{{}})}}"
+        variables = {"n": n}
+    return dict(schema=schema, query=query, variables=variables, root={}, intro=intro, limit=100)
+
+
 for index in range(int(sys.argv[1]) if len(sys.argv) > 1 else 20000):
-    sample = callbacks(index + 30000) if "callbacks" in sys.argv else case(index)
+    if "complexity" in sys.argv:
+        sample = complexity(index + offset)
+    elif "callbacks" in sys.argv:
+        sample = callbacks(index + 30000 + offset)
+    else:
+        sample = case(index + offset)
     print(json.dumps(sample, ensure_ascii=False, separators=(",", ":")))

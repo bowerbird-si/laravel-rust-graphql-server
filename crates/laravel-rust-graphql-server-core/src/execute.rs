@@ -26,14 +26,27 @@ pub(super) struct Execution<'a> {
     pub vars: Value,
     pub costs: HashMap<String, usize>,
     pub errors: Vec<Value>,
-    remaining: AtomicUsize,
-    meta_remaining: AtomicUsize,
+    budget: Arc<Budget>,
     output_errors: Mutex<Vec<Value>>,
     fatal: Mutex<Option<Value>>,
     queue: Mutex<Vec<Job>>,
     fragments: HashMap<&'a str, &'a Node>,
     meta: OnceLock<Value>,
     mutation: bool,
+}
+pub(super) struct Budget {
+    remaining: AtomicUsize,
+    meta_remaining: AtomicUsize,
+    complexity: AtomicUsize,
+}
+impl Budget {
+    pub(super) fn new(schema: &Schema) -> Self {
+        Self {
+            remaining: AtomicUsize::new(schema.execution_budget),
+            meta_remaining: AtomicUsize::new(1_000_000),
+            complexity: AtomicUsize::new(schema.complexity),
+        }
+    }
 }
 struct Selection<'a> {
     field: &'a Node,
@@ -65,8 +78,7 @@ impl<'a> Execution<'a> {
             vars: json!({}),
             costs: HashMap::new(),
             errors: vec![],
-            remaining: AtomicUsize::new(schema.execution_budget),
-            meta_remaining: AtomicUsize::new(1_000_000),
+            budget: req.batch.clone().unwrap_or_else(|| Arc::new(Budget::new(schema))),
             output_errors: Mutex::default(),
             fatal: Mutex::default(),
             queue: Mutex::default(),
@@ -85,9 +97,9 @@ impl<'a> Execution<'a> {
     }
     pub(super) fn charge(&self, meta: bool, cost: usize) -> bool {
         let counter = if meta {
-            &self.meta_remaining
+            &self.budget.meta_remaining
         } else {
-            &self.remaining
+            &self.budget.remaining
         };
         let before = counter
             .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
@@ -96,8 +108,9 @@ impl<'a> Execution<'a> {
             .unwrap_or_default();
         before > cost
     }
-    fn exhausted(&self) -> bool {
-        self.remaining.load(Ordering::Relaxed) == 0 || self.meta_remaining.load(Ordering::Relaxed) == 0
+    pub(crate) fn exhausted(&self) -> bool {
+        self.budget.remaining.load(Ordering::Relaxed) == 0
+            || self.budget.meta_remaining.load(Ordering::Relaxed) == 0
     }
     async fn drive<T>(&self, mut work: Task<'_, T>) -> T {
         let mut running = FuturesUnordered::new();
@@ -228,22 +241,7 @@ impl<'a> Execution<'a> {
             return failure(LIMIT);
         }
         let options = validation::Options {
-            complexity: self.schema.complexity,
-            costs: self.schema.hooks.complexity.clone(),
-            inputs: if self.schema.hooks.complexity.is_empty() {
-                Value::Null
-            } else {
-                self.req.variables.clone()
-            },
             disable_introspection: !self.schema.introspection,
-            variables: self
-                .req
-                .variables
-                .as_object()
-                .into_iter()
-                .flatten()
-                .filter_map(|(k, v)| Some((k.clone(), v.as_bool()?)))
-                .collect(),
             ..Default::default()
         };
         let errors = validation::validate(&self.schema.parsed, doc, &options);
@@ -282,6 +280,17 @@ impl<'a> Execution<'a> {
         }
         if !self.errors.is_empty() {
             return json!({"errors":self.errors});
+        }
+        let cost = validation::operation_cost(&self, op, self.fragments.clone());
+        if self.exhausted() {
+            return failure(BUDGET);
+        }
+        if let Err(limit) = self
+            .budget
+            .complexity
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(cost))
+        {
+            return failure(&format!("Max query complexity should be {limit} but got {cost}."));
         }
         let data = self
             .drive(self.object(root, &self.req.root, children(op).collect(), &[]))
@@ -408,10 +417,12 @@ impl<'a> Execution<'a> {
                 .and_then(|types| types.iter().find(|t| t["name"] == *key))
         };
         if k == "__schema" {
-            return schema.clone();
+            return self.meta_copy(schema);
         }
         if k == "__type" {
-            return lookup(&args["name"]).cloned().unwrap_or_default();
+            return lookup(&args["name"])
+                .map(|v| self.meta_copy(v))
+                .unwrap_or_default();
         }
         let parent = if typ == "__Type" && parent["name"].is_string() {
             lookup(&parent["name"]).unwrap_or(parent)
@@ -425,11 +436,18 @@ impl<'a> Execution<'a> {
                 items
                     .iter()
                     .filter(|v| v["isDeprecated"] != true)
-                    .cloned()
+                    .map(|v| self.meta_copy(v))
                     .collect(),
             );
         }
-        parent[k].clone()
+        self.meta_copy(&parent[k])
+    }
+    fn meta_copy(&self, v: &Value) -> Value {
+        if self.charge(true, values::weight(v)) {
+            v.clone()
+        } else {
+            Value::Null
+        }
     }
     fn plan(&self, typ: &str, set: &[&'a Node]) -> QueryPlan {
         let mut plan = QueryPlan::default();
@@ -441,6 +459,7 @@ impl<'a> Execution<'a> {
             if !self.spend() {
                 return;
             }
+            plan.visits += 1;
             if !self.included(field) {
                 continue;
             }
@@ -457,7 +476,9 @@ impl<'a> Execution<'a> {
                         .and_then(|d| d.child("type"))
                         .map(Node::name)
                         .unwrap_or_default();
+                    let before = child.visits;
                     self.project(child, next, &children(field).collect::<Vec<_>>(), &[]);
+                    plan.visits += child.visits - before;
                 }
             } else {
                 let node = if field.kind == "FragmentSpread" {
@@ -487,6 +508,9 @@ impl<'a> Execution<'a> {
             let mut args = json!({});
             for arg in f.field.members("arguments") {
                 if let Some(v) = arg.child("value") {
+                    if !self.charge_literal(v, true) {
+                        return Err(Error::Client(BUDGET.into(), Value::Null));
+                    }
                     args[arg.name()] = raw(v, &self.vars)
                 }
             }
@@ -516,6 +540,7 @@ impl<'a> Execution<'a> {
             selection: &projection,
             object_type: typ,
             name: k,
+            extra: self.req.extra.as_deref(),
             context: self.req.context.as_deref(),
         };
         if self.exhausted() || lock(&self.fatal).is_some() {

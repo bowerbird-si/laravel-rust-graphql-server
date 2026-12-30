@@ -23,7 +23,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 })
                 .resolve(&format!("{row}.echo"), |f| Ok(f.arguments["n"].clone()));
         }
-        let schema = builder.build()?;
+        let schema = if case["limit"] == 100 {
+            fn size(v: &Value) -> usize {
+                (v["first"].as_u64().unwrap_or_default() + v["p"]["first"].as_u64().unwrap_or_default())
+                    as usize
+            }
+            Builder::default()
+                .sdl(case["schema"].as_str().ok_or("schema")?)
+                .field_complexity("Query.list", |child, args| child + size(args))
+                .resolve("Query.list", |f| Ok(json!(size(&f.arguments))))
+                .build()?
+                .limits(13, 100)?
+        } else {
+            builder.build()?
+        };
         let mut req: Request = serde_json::from_value(case.clone())?;
         req.root = case["root"].clone();
         let response = schema.execute(req);

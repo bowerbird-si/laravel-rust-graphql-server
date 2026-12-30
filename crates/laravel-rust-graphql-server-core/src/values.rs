@@ -37,15 +37,14 @@ pub(super) fn weight(v: &Value) -> usize {
             .map(|(key, value)| 1 + key.len() / 32 + weight(value))
             .sum(),
         Value::String(s) => s.len() / 32,
+        Value::Number(n) => n.as_str().len() / 32,
         _ => 0,
     }
 }
 impl Execution<'_> {
     pub(super) fn valid_argument(&self, t: Option<&Node>, v: &Node) -> bool {
         if v.kind == "Variable" {
-            let weight = self.costs.get(v.name()).copied().unwrap_or_default();
-            return self.charge(false, weight)
-                && !(t.is_some_and(|t| t.kind == "NonNullType") && self.vars[v.name()].is_null());
+            return !(t.is_some_and(|t| t.kind == "NonNullType") && self.vars[v.name()].is_null());
         }
         let mut typ = t.map(unwrap_type);
         while let Some(list) = typ.filter(|n| n.kind == "ListType") {
@@ -96,12 +95,22 @@ impl Execution<'_> {
         Ok(())
     }
 
+    pub(super) fn charge_literal(&self, v: &Node, meta: bool) -> bool {
+        if v.kind == "Variable" {
+            return self.charge(meta, self.costs.get(v.name()).copied().unwrap_or(1));
+        }
+        self.charge(meta, 1 + v.value.len() / 32) && v.children.iter().all(|n| self.charge_literal(n, meta))
+    }
     pub(super) fn literal(&self, t: &Node, v: &Node, depth: usize) -> Value {
         if depth > 48 || !self.spend() {
             return Value::Null;
         }
         if matches!(v.kind.as_str(), "NullValue" | "Variable") {
-            return raw(v, &self.vars);
+            return if self.charge_literal(v, false) {
+                raw(v, &self.vars)
+            } else {
+                Value::Null
+            };
         }
         let t = unwrap_type(t);
         if t.kind == "ListType"
@@ -120,14 +129,22 @@ impl Execution<'_> {
             );
         }
         if let Some(sc) = self.schema.parsed.scalars.get(t.name()) {
-            return sc.parse_literal(v).unwrap_or_default();
+            return if self.charge_literal(v, false) {
+                sc.parse_literal(v).unwrap_or_default()
+            } else {
+                Value::Null
+            };
         }
         if let Some(def) = self.schema.parsed.lookup(t.name())
             && def.value == "input"
         {
             return self.args(def, v, "fields", depth + 1);
         }
-        raw(v, &self.vars)
+        if self.charge_literal(v, false) {
+            raw(v, &self.vars)
+        } else {
+            Value::Null
+        }
     }
     pub(super) fn args(&self, def: &Node, n: &Node, role: &'static str, depth: usize) -> Value {
         let mut out = json!({});

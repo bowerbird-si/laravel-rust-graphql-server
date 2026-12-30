@@ -41,3 +41,11 @@ Regenerate the class inventory and both parity matrices from the Rust checkout
 with `python3 conformance/parity.py ../laravel-go-graphql-server`. The inventory
 reads declared public methods from both locked PHP source trees. Review changes
 in `conformance/classes.tsv` whenever a declaration is added or removed.
+
+Use the optional third argument for a different seed range. For example, run
+`python3 conformance/differential/generate.py 20000 original 90000` and repeat
+with `callbacks`. The latter adds 30,000 to the offset. The command
+`python3 conformance/differential/generate.py 1200 complexity 90000` generates
+eight argument shapes with a complexity ceiling of 100. It varies argument,
+operation and nested input defaults, including explicit overrides. Each driver
+sums the two effective page sizes in both the resolver and the complexity function.
