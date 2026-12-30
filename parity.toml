@@ -31,8 +31,7 @@ source = "self"
 level = "core"
 verified = 2026-12-30
 
-# The public PHP entry points are grouped by behavior. Comments list the source
-# classes and declared methods for review, including helpers implemented internally.
+# End-to-end behavior and shared PHP fixtures. Individual declarations follow.
 
 [[ability]]
 id = "language"
@@ -42,53 +41,6 @@ tests = ["conformance/cases/graphql.json#comment"]
 core = true
 
 [[ability]]
-# GraphQL\Type\Definition\AbstractType  resolveValue, resolveType
-# GraphQL\Type\Definition\Argument  __construct, listFromConfig, getType, defaultValueExists, isRequired, isDeprecated, assertValid
-# GraphQL\Type\Definition\BooleanType  serialize, parseValue, parseLiteral
-# GraphQL\Type\Definition\CompositeType
-# GraphQL\Type\Definition\CustomScalarType  __construct, serialize, parseValue, parseLiteral, assertValid
-# GraphQL\Type\Definition\Deprecated  __construct
-# GraphQL\Type\Definition\Description  __construct
-# GraphQL\Type\Definition\Directive  __construct, builtInDirectives, getInternalDirectives, includeDirective, skipDirective, deprecatedDirective, oneOfDirective, specifiedByDirective, isBuiltInDirective, isSpecifiedDirective, resetCachedInstances
-# GraphQL\Type\Definition\EnumType  __construct, getValue, getValues, serialize, parseValue, parseLiteral, assertValid, astNode, extensionASTNodes
-# GraphQL\Type\Definition\EnumValueDefinition  __construct, isDeprecated
-# GraphQL\Type\Definition\FieldDefinition  __construct, defineFieldMap, getArg, getName, getType, isVisible, isDeprecated, assertValid
-# GraphQL\Type\Definition\FloatType  serialize, parseValue, parseLiteral
-# GraphQL\Type\Definition\HasFieldsType  getField, hasField, findField, getFields, getVisibleFields, getFieldNames
-# GraphQL\Type\Definition\HasFieldsTypeImplementation  getField, findField, hasField, getFields, getVisibleFields, getFieldNames
-# GraphQL\Type\Definition\IDType  serialize, parseValue, parseLiteral
-# GraphQL\Type\Definition\ImplementingType  implementsInterface, getInterfaces
-# GraphQL\Type\Definition\ImplementingTypeImplementation  implementsInterface, getInterfaces
-# GraphQL\Type\Definition\InputObjectField  __construct, getType, defaultValueExists, isRequired, isDeprecated, assertValid
-# GraphQL\Type\Definition\InputObjectType  __construct, getField, findField, hasField, isOneOf, getFields, parseValue, assertValid, astNode, extensionASTNodes
-# GraphQL\Type\Definition\InputType
-# GraphQL\Type\Definition\IntType  serialize, parseValue, parseLiteral
-# GraphQL\Type\Definition\InterfaceType  __construct, assertInterfaceType, resolveValue, resolveType, assertValid, astNode, extensionASTNodes
-# GraphQL\Type\Definition\LeafType  serialize, parseValue, parseLiteral
-# GraphQL\Type\Definition\ListOfType  __construct, toString, getWrappedType, getInnermostType
-# GraphQL\Type\Definition\NamedType  assertValid, isBuiltInType, name, description, astNode, extensionASTNodes
-# GraphQL\Type\Definition\NamedTypeImplementation  toString, isBuiltInType, name, description
-# GraphQL\Type\Definition\NonNull  __construct, toString, getWrappedType, getInnermostType
-# GraphQL\Type\Definition\NullableType
-# GraphQL\Type\Definition\ObjectType  __construct, assertObjectType, isTypeOf, assertValid, astNode, extensionASTNodes
-# GraphQL\Type\Definition\OutputType
-# GraphQL\Type\Definition\ScalarType  __construct, assertValid, astNode, extensionASTNodes
-# GraphQL\Type\Definition\StringType  serialize, parseValue, parseLiteral
-# GraphQL\Type\Definition\Type  int, float, string, boolean, id, listOf, nonNull, builtInTypes, builtInScalars, getStandardTypes, overrideStandardTypes, isBuiltInScalar, isBuiltInScalarName, isInputType, getNamedType, isOutputType, isLeafType, isCompositeType, isAbstractType, getNullableType, toString, __toString, jsonSerialize
-# GraphQL\Type\Definition\UnionType  __construct, isPossibleType, getTypes, resolveValue, resolveType, assertValid, astNode, extensionASTNodes
-# GraphQL\Type\Definition\UnmodifiedType
-# GraphQL\Type\Definition\UnresolvedFieldDefinition  __construct, getName, resolve
-# GraphQL\Type\Definition\WrappingType  getWrappedType, getInnermostType
-# GraphQL\Type\Schema  __construct, getTypeMap, getDirectives, typeLoaderNotType, typeLoaderWrongTypeName, getOperationType, getQueryType, getMutationType, getSubscriptionType, getConfig, getType, hasType, resolveType, getPossibleTypes, getImplementations, isSubType, getDirective, assertValid, validate
-# GraphQL\Type\SchemaConfig  create, getDescription, setDescription, getQuery, setQuery, getMutation, setMutation, getSubscription, setSubscription, getTypes, setTypes, getScalarOverrides, setScalarOverrides, getDirectives, setDirectives, getSchemaDirectives, setSchemaDirectives, getTypeLoader, setTypeLoader, getAssumeValid, setAssumeValid, getAstNode, setAstNode, getExtensionASTNodes, setExtensionASTNodes
-# GraphQL\Type\TypeKind
-# GraphQL\Utils\ASTDefinitionBuilder  __construct, buildDirective, buildType, maybeBuildType, buildField, buildInputField, buildEnumValue
-# GraphQL\Utils\BuildSchema  __construct, build, buildAST, buildSchema, unknownType
-# GraphQL\Utils\InterfaceImplementations  __construct, objects, interfaces
-# GraphQL\Utils\LazyException  __construct
-# GraphQL\Utils\MixedStore  __construct, offsetExists, offsetGet, offsetSet, offsetUnset
-# GraphQL\Utils\PairSet  has, add
-# GraphQL\Utils\Utils  undefined, assign, printSafeJson, printSafe, chr, ord, charCodeAt, printCharCode, assertValidName, isValidNameError, quotedOrList, orList, suggestionList, extractKey, splitLines
 id = "schema"
 upstream = "BuildSchema, SchemaPrinter and programmatic type definitions"
 status = "covered"
@@ -96,14 +48,6 @@ tests = ["conformance/cases/graphql.json#read"]
 core = true
 
 [[ability]]
-# GraphQL\Executor\Complexity  calculate, __construct
-# GraphQL\Executor\ExecutionContext  __construct, addError
-# GraphQL\Executor\ExecutionResult  __construct, setErrorFormatter, setErrorsHandler, jsonSerialize, toArray
-# GraphQL\Executor\Executor  getDefaultFieldResolver, setDefaultFieldResolver, getDefaultArgsMapper, setDefaultArgsMapper, getDefaultPromiseAdapter, setDefaultPromiseAdapter, getImplementationFactory, setImplementationFactory, execute, promiseToExecute, defaultFieldResolver, defaultArgsMapper
-# GraphQL\Executor\ExecutorImplementation  doExecute
-# GraphQL\Executor\ReferenceExecutor  create, doExecute, onError
-# GraphQL\Executor\ScopedContext  clone
-# GraphQL\GraphQL  executeQuery, promiseToExecute, getStandardDirectives, getStandardTypes, overrideStandardTypes, getStandardValidationRules, setDefaultFieldResolver, setDefaultArgsMapper
 id = "execution"
 upstream = "GraphQL::executeQuery, operation name and root resolver"
 status = "covered"
@@ -118,8 +62,6 @@ tests = ["conformance/cases/graphql.json#write", "crates/laravel-rust-graphql-se
 core = true
 
 [[ability]]
-# GraphQL\Executor\Values  getVariableValues, getDirectiveValues, getArgumentValues, getArgumentValuesForMap
-# GraphQL\Utils\Value  coerceInputValue
 id = "variables"
 upstream = "Variable defaults, coercion and input objects"
 status = "covered"
@@ -157,23 +99,12 @@ status = "covered"
 tests = ["conformance/cases/graphql.json#fragment"]
 
 [[ability]]
-# GraphQL\Type\Introspection  getIntrospectionQuery, fromSchema, isIntrospectionType, getTypes, _schema, _type, _typeKind, _field, _inputValue, _enumValue, _directive, _directiveLocation, schemaMetaFieldDef, typeMetaFieldDef, typeNameMetaFieldDef, resetCachedInstances
 id = "introspection"
 upstream = "Schema, type and type name fields"
 status = "covered"
 tests = ["conformance/cases/graphql.json#type"]
 
 [[ability]]
-# GraphQL\Error\ClientAware  isClientSafe
-# GraphQL\Error\CoercionError  make, printInputPath, printInvalidValue
-# GraphQL\Error\DebugFlag
-# GraphQL\Error\Error  __construct, createLocatedError, isClientSafe, getSource, getPositions, getLocations, getNodes, getPath, getUnaliasedPath, getExtensions, jsonSerialize, __toString
-# GraphQL\Error\FormattedError  setInternalErrorMessage, printError, createFromException, addDebugEntries, prepareFormatter, toSafeTrace, printVar
-# GraphQL\Error\InvariantViolation
-# GraphQL\Error\ProvidesExtensions  getExtensions
-# GraphQL\Error\SerializationError
-# GraphQL\Error\SyntaxError  __construct
-# GraphQL\Error\UserError  isClientSafe
 id = "errors"
 upstream = "ExecutionResult messages, locations, paths and extensions"
 status = "covered"
@@ -186,38 +117,12 @@ status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/deferred.rs::deferred"]
 
 [[ability]]
-# GraphQL\Deferred  __construct, create
-# GraphQL\Executor\Promise\Adapter\SyncPromise  runQueue, getQueue, resolve, reject, then
-# GraphQL\Executor\Promise\Adapter\SyncPromiseAdapter  isThenable, convertThenable, then, create, createFulfilled, createRejected, all, wait
-# GraphQL\Executor\Promise\Adapter\SyncPromiseQueue  enqueue, run, isEmpty, count, queue
-# GraphQL\Executor\Promise\Promise  __construct, then
-# GraphQL\Executor\Promise\PromiseAdapter  isThenable, convertThenable, then, create, createFulfilled, createRejected, all
-# GraphQL\Executor\PromiseExecutor  __construct, doExecute
 id = "deferred"
 upstream = "Promise adapters and automatic scheduling of deferred resolvers"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/deferred.rs::sibling_schedule"]
 
 [[ability]]
-# GraphQL\Server\Exception\BatchedQueriesAreNotSupported
-# GraphQL\Server\Exception\CannotParseJsonBody
-# GraphQL\Server\Exception\CannotParseVariables
-# GraphQL\Server\Exception\CannotReadBody
-# GraphQL\Server\Exception\FailedToDetermineOperationType
-# GraphQL\Server\Exception\GetMethodSupportsOnlyQueryOperation
-# GraphQL\Server\Exception\HttpMethodNotSupported
-# GraphQL\Server\Exception\InvalidOperationParameter
-# GraphQL\Server\Exception\InvalidQueryIdParameter
-# GraphQL\Server\Exception\InvalidQueryParameter
-# GraphQL\Server\Exception\MissingContentTypeHeader
-# GraphQL\Server\Exception\MissingQueryOrQueryIdParameter
-# GraphQL\Server\Exception\PersistedQueriesAreNotSupported
-# GraphQL\Server\Exception\UnexpectedContentType
-# GraphQL\Server\Helper  parseHttpRequest, parseRequestParams, validateOperationParams, executeOperation, executeBatch, sendResponse, parsePsrRequest, toPsrResponse
-# GraphQL\Server\OperationParams  create
-# GraphQL\Server\RequestError  isClientSafe
-# GraphQL\Server\ServerConfig  create, setSchema, setContext, setRootValue, setErrorFormatter, setErrorsHandler, setValidationRules, setFieldResolver, setPersistedQueryLoader, setDebugFlag, setQueryBatching, setPromiseAdapter, setExecutionOptions, getContext, getRootValue, getSchema, getErrorFormatter, getErrorsHandler, getPromiseAdapter, getValidationRules, getFieldResolver, getPersistedQueryLoader, getDebugFlag, getQueryBatching, getExecutionOptions
-# GraphQL\Server\StandardServer  __construct, handleRequest, executeRequest, processPsrRequest, executePsrRequest
 id = "http"
 upstream = "StandardServer GET, POST and operation parameters"
 status = "covered"
@@ -230,7 +135,6 @@ status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
 
 [[ability]]
-# Rebing\GraphQL\Error\AutomaticPersistedQueriesError  persistedQueriesNotSupported, persistedQueriesNotFound, internalServerError, invalidHash, isClientSafe, getCategory
 id = "persisted"
 upstream = "Persisted query loader and automatic persisted queries"
 status = "covered"
@@ -250,88 +154,54 @@ status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
-# Rebing\GraphQL\Error\ValidationError  __construct, getValidatorMessages, getValidator, isClientSafe, getCategory
-# Rebing\GraphQL\Support\DocumentValidationGate  validate
-# Rebing\GraphQL\Support\Field  registerParameterInjector, clearParameterInjectors, authorize, attributes, type, args, validationErrorMessages, validationAttributes, getRules, validateFieldArguments, getValidator, getAttributes, getAuthorizationMessage, toArray, __get, __set
-# Rebing\GraphQL\Support\Rules  __construct, get
-# Rebing\GraphQL\Support\RulesInFields  __construct, get
-# Rebing\GraphQL\Support\RulesPrefixer  apply
 id = "rules"
 upstream = "Argument and nested validation rules"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
-# Rebing\GraphQL\Error\AuthorizationError  isClientSafe, getCategory
-# Rebing\GraphQL\Support\Privacy  fire, validate
 id = "authorization"
 upstream = "Authorization and field privacy"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
-# Rebing\GraphQL\Support\CursorPaginationType  __construct
-# Rebing\GraphQL\Support\PaginationType  __construct
-# Rebing\GraphQL\Support\SimplePaginationType  __construct
 id = "pagination"
 upstream = "Length, simple and cursor pagination types"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes"]
 
 [[ability]]
-# GraphQL\Type\Definition\LookAheadCounter  __construct, countVisit, countSelection
-# GraphQL\Type\Definition\QueryPlan  __construct, queryPlan, getReferencedTypes, hasType, getReferencedFields, hasField, subFields
-# GraphQL\Type\Definition\ResolveInfo  __construct, getFieldSelection, getFieldSelectionWithAliases, lookAhead
 id = "selection"
 upstream = "ResolveInfo and query builder field projections"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::selection"]
 
 [[ability]]
-# Rebing\GraphQL\Support\UploadType  __construct, serialize, parseValue, parseLiteral, toType
 id = "uploads"
 upstream = "Multipart operations and Upload scalar"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/src/lib.rs::upload_mapping"]
 
 [[ability]]
-# Rebing\GraphQL\Support\ExecutionMiddleware\AbstractExecutionMiddleware  handle, resolve
-# Rebing\GraphQL\Support\ExecutionMiddleware\AddAuthUserContextValueMiddleware  __construct, handle
-# Rebing\GraphQL\Support\ExecutionMiddleware\AutomaticPersistedQueriesMiddleware  __construct, handle
-# Rebing\GraphQL\Support\ExecutionMiddleware\GraphqlExecutionMiddleware  __construct, handle
-# Rebing\GraphQL\Support\ExecutionMiddleware\ReadOnlyOperationMiddleware  handle
-# Rebing\GraphQL\Support\ExecutionMiddleware\UnusedVariablesMiddleware  handle
-# Rebing\GraphQL\Support\ExecutionMiddleware\ValidateOperationParamsMiddleware  __construct, handle
-# Rebing\GraphQL\Support\Middleware\CsrfGuard  __construct, using, handle
-# Rebing\GraphQL\Support\Middleware  handle, resolve
 id = "middleware"
 upstream = "Execution, context and resolver middleware"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
 
 [[ability]]
-# Rebing\GraphQL\Error\ProvidesErrorCategory  getCategory
 id = "format"
 upstream = "GraphQL::formatError validation and authorization categories"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard"]
 
 [[ability]]
-# Rebing\GraphQL\Support\ExecutionMiddleware\TracingExecutionMiddleware  __construct, handle
-# Rebing\GraphQL\Support\Tracing\OpenTelemetryContext  __construct
-# Rebing\GraphQL\Support\Tracing\OpenTelemetryTracingDriver  __construct, startOperation, endOperation, startFieldResolve, endFieldResolve
-# Rebing\GraphQL\Support\Tracing\TracingDriver  startOperation, endOperation, startFieldResolve, endFieldResolve
-# Rebing\GraphQL\Support\Tracing\TracingManager  __construct, resolveConfig, driverFor, fieldTracingEnabledFor, hasAnyTracing, hasAnyFieldTracing
-# Rebing\GraphQL\Support\Tracing\TracingOperationScope  __construct
-# Rebing\GraphQL\Support\Tracing\TracingResolverMiddleware  handle
 id = "tracing"
 upstream = "TracingManager operation and resolver spans through the application tracing driver"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
-# Rebing\GraphQL\Support\AliasArguments\AliasArguments  __construct, get
-# Rebing\GraphQL\Support\AliasArguments\ArrayKeyChange  modify
 id = "aliases"
 upstream = "AliasArguments and input field aliases"
 status = "covered"
@@ -344,409 +214,330 @@ status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::policy"]
 
 [[ability]]
-# Rebing\GraphQL\Exception\SchemaNotFound
-# Rebing\GraphQL\Exception\TypeNotFound
-# Rebing\GraphQL\GraphQL  __construct, schema, query, queryAndReturnResult, execute, appendGlobalResolverMiddleware, prependGlobalResolverMiddleware, getPrependedGlobalResolverMiddlewares, getGlobalResolverMiddlewares, addTypes, addType, type, getType, objectType, addSchema, buildSchemaFromConfig, clearType, clearSchema, clearTypes, clearSchemas, getTypes, getSchemas, paginate, simplePaginate, cursorPaginate, wrapType, formatError, handleErrors, getNormalizedSchemasConfiguration, getNormalizedSchemaConfiguration, decorateExecutionResult, getConfigRepository
-# Rebing\GraphQL\GraphQLServiceProvider  boot, register, registerGraphQL, registerConsole
-# Rebing\GraphQL\Helpers  applyEach
-# Rebing\GraphQL\Support\Contracts\ConfigConvertible  toConfig
-# Rebing\GraphQL\Support\Contracts\TypeConvertible  toType
-# Rebing\GraphQL\Support\EnumType  toType
-# Rebing\GraphQL\Support\Facades\GraphQL
-# Rebing\GraphQL\Support\InputType  toType
-# Rebing\GraphQL\Support\InterfaceType  getAttributes, toType
-# Rebing\GraphQL\Support\Mutation
-# Rebing\GraphQL\Support\OperationParams  __construct, getOriginalInput, isReadOnly, getParsedQuery, setParsedQuery
-# Rebing\GraphQL\Support\Query
-# Rebing\GraphQL\Support\Type  attributes, fields, interfaces, getFields, getAttributes, toArray, toType, __get, __set
-# Rebing\GraphQL\Support\UnionType  types, getAttributes, toType
 id = "provider"
 upstream = "Service provider, facade and type registry"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
 
 [[ability]]
-# GraphQL\Validator\Rules\ExecutableDefinitions  getVisitor, nonExecutableDefinitionMessage
 id = "validate-executabledefinitions"
 upstream = "ExecutableDefinitions"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-executabledefinitions"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueOperationNames  getVisitor, duplicateOperationNameMessage
 id = "validate-uniqueoperationnames"
 upstream = "UniqueOperationNames"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-uniqueoperationnames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\LoneAnonymousOperation  getVisitor, anonOperationNotAloneMessage
 id = "validate-loneanonymousoperation"
 upstream = "LoneAnonymousOperation"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-loneanonymousoperation"]
 
 [[ability]]
-# GraphQL\Validator\Rules\SingleFieldSubscription  getVisitor, multipleFieldsInOperation, introspectionFieldInOperation, skipIncludeInOperation
 id = "validate-singlefieldsubscription"
 upstream = "SingleFieldSubscription"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::subscription_rule"]
 
 [[ability]]
-# GraphQL\Validator\Rules\KnownTypeNames  getVisitor, getSDLVisitor, getASTVisitor, unknownTypeMessage
 id = "validate-knowntypenames"
 upstream = "KnownTypeNames"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-knowntypenames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\FragmentsOnCompositeTypes  getVisitor, inlineFragmentOnNonCompositeErrorMessage, fragmentOnNonCompositeErrorMessage
 id = "validate-fragmentsoncompositetypes"
 upstream = "FragmentsOnCompositeTypes"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-fragmentsoncompositetypes"]
 
 [[ability]]
-# GraphQL\Validator\Rules\VariablesAreInputTypes  getVisitor, nonInputTypeOnVarMessage
 id = "validate-variablesareinputtypes"
 upstream = "VariablesAreInputTypes"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-variablesareinputtypes"]
 
 [[ability]]
-# GraphQL\Validator\Rules\ScalarLeafs  getVisitor, noSubselectionAllowedMessage, requiredSubselectionMessage
 id = "validate-scalarleafs"
 upstream = "ScalarLeafs"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-scalarleafs"]
 
 [[ability]]
-# GraphQL\Validator\Rules\FieldsOnCorrectType  getVisitor, undefinedFieldMessage
 id = "validate-fieldsoncorrecttype"
 upstream = "FieldsOnCorrectType"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-fieldsoncorrecttype"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueFragmentNames  getVisitor, duplicateFragmentNameMessage
 id = "validate-uniquefragmentnames"
 upstream = "UniqueFragmentNames"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-uniquefragmentnames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\KnownFragmentNames  getVisitor, unknownFragmentMessage
 id = "validate-knownfragmentnames"
 upstream = "KnownFragmentNames"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-knownfragmentnames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\NoUnusedFragments  getVisitor, unusedFragMessage
 id = "validate-nounusedfragments"
 upstream = "NoUnusedFragments"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-nounusedfragments"]
 
 [[ability]]
-# GraphQL\Validator\Rules\PossibleFragmentSpreads  getVisitor, typeIncompatibleAnonSpreadMessage, typeIncompatibleSpreadMessage
 id = "validate-possiblefragmentspreads"
 upstream = "PossibleFragmentSpreads"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-possiblefragmentspreads"]
 
 [[ability]]
-# GraphQL\Validator\Rules\NoFragmentCycles  getVisitor, cycleErrorMessage
 id = "validate-nofragmentcycles"
 upstream = "NoFragmentCycles"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-nofragmentcycles"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueVariableNames  getVisitor, duplicateVariableMessage
 id = "validate-uniquevariablenames"
 upstream = "UniqueVariableNames"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-uniquevariablenames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\NoUndefinedVariables  getVisitor, undefinedVarMessage
 id = "validate-noundefinedvariables"
 upstream = "NoUndefinedVariables"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-noundefinedvariables"]
 
 [[ability]]
-# GraphQL\Validator\Rules\NoUnusedVariables  getVisitor, unusedVariableMessage
 id = "validate-nounusedvariables"
 upstream = "NoUnusedVariables"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-nounusedvariables"]
 
 [[ability]]
-# GraphQL\Validator\Rules\KnownDirectives  getVisitor, getSDLVisitor, getASTVisitor, unknownDirectiveMessage, misplacedDirectiveMessage
 id = "validate-knowndirectives"
 upstream = "KnownDirectives"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-knowndirectives"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueDirectivesPerLocation  getVisitor, getSDLVisitor, getASTVisitor, duplicateDirectiveMessage
 id = "validate-uniquedirectivesperlocation"
 upstream = "UniqueDirectivesPerLocation"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-uniquedirectivesperlocation"]
 
 [[ability]]
-# GraphQL\Validator\Rules\KnownArgumentNames  getVisitor, unknownArgMessage
 id = "validate-knownargumentnames"
 upstream = "KnownArgumentNames"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-knownargumentnames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueArgumentNames  getSDLVisitor, getVisitor, getASTVisitor, duplicateArgMessage
 id = "validate-uniqueargumentnames"
 upstream = "UniqueArgumentNames"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-uniqueargumentnames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\ValuesOfCorrectType  getVisitor
 id = "validate-valuesofcorrecttype"
 upstream = "ValuesOfCorrectType"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-valuesofcorrecttype"]
 
 [[ability]]
-# GraphQL\Validator\Rules\ProvidedRequiredArguments  getVisitor, missingFieldArgMessage
 id = "validate-providedrequiredarguments"
 upstream = "ProvidedRequiredArguments"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-providedrequiredarguments"]
 
 [[ability]]
-# GraphQL\Validator\Rules\VariablesInAllowedPosition  getVisitor, badVarPosMessage
 id = "validate-variablesinallowedposition"
 upstream = "VariablesInAllowedPosition"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-variablesinallowedposition"]
 
 [[ability]]
-# GraphQL\Validator\Rules\OverlappingFieldsCanBeMerged  getVisitor, fieldsConflictMessage, reasonMessage
 id = "validate-overlappingfieldscanbemerged"
 upstream = "OverlappingFieldsCanBeMerged"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-overlappingfieldscanbemerged"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueInputFieldNames  getVisitor, getSDLVisitor, getASTVisitor, duplicateInputFieldMessage
 id = "validate-uniqueinputfieldnames"
 upstream = "UniqueInputFieldNames"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-uniqueinputfieldnames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\OneOfInputObjectsRule  getVisitor, oneOfInputObjectExpectedExactlyOneFieldMessage, oneOfInputObjectFieldValueMustNotBeNullMessage
 id = "validate-oneofinputobjectsrule"
 upstream = "OneOfInputObjectsRule"
 status = "covered"
 tests = ["conformance/cases/graphql.json#validate-oneofinputobjectsrule"]
 
 [[ability]]
-# GraphQL\Validator\Rules\DisableIntrospection  __construct, setEnabled, getVisitor, introspectionDisabledMessage
 id = "validate-disableintrospection"
 upstream = "DisableIntrospection"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_rules"]
 
 [[ability]]
-# GraphQL\Validator\Rules\QueryDepth  __construct, getVisitor, getMaxQueryDepth, setMaxQueryDepth, maxQueryDepthErrorMessage
 id = "validate-querydepth"
 upstream = "QueryDepth"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_rules"]
 
 [[ability]]
-# GraphQL\Validator\Rules\QueryComplexity  __construct, getVisitor, getRawVariableValues, setRawVariableValues, setMaxCoercionErrors, getMaxQueryComplexity, getQueryComplexity, setQueryComplexity, setMaxQueryComplexity, maxQueryComplexityErrorMessage
 id = "validate-querycomplexity"
 upstream = "QueryComplexity"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_rules"]
 
 [[ability]]
-# GraphQL\Validator\Rules\LoneSchemaDefinition  schemaDefinitionNotAloneMessage, canNotDefineSchemaWithinExtensionMessage, getSDLVisitor
 id = "validate-loneschemadefinition"
 upstream = "LoneSchemaDefinition"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_loneschemadefinition"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueOperationTypes  getSDLVisitor
 id = "validate-uniqueoperationtypes"
 upstream = "UniqueOperationTypes"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniqueoperationtypes"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueTypeNames  getSDLVisitor
 id = "validate-uniquetypenames"
 upstream = "UniqueTypeNames"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniquetypenames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueEnumValueNames  getSDLVisitor
 id = "validate-uniqueenumvaluenames"
 upstream = "UniqueEnumValueNames"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniqueenumvaluenames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueFieldDefinitionNames  getSDLVisitor
 id = "validate-uniquefielddefinitionnames"
 upstream = "UniqueFieldDefinitionNames"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniquefielddefinitionnames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueArgumentDefinitionNames  getSDLVisitor
 id = "validate-uniqueargumentdefinitionnames"
 upstream = "UniqueArgumentDefinitionNames"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniqueargumentdefinitionnames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\UniqueDirectiveNames  getSDLVisitor
 id = "validate-uniquedirectivenames"
 upstream = "UniqueDirectiveNames"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniquedirectivenames"]
 
 [[ability]]
-# GraphQL\Validator\Rules\PossibleTypeExtensions  getSDLVisitor
 id = "validate-possibletypeextensions"
 upstream = "PossibleTypeExtensions"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_possibletypeextensions"]
 
 [[ability]]
-# GraphQL\Validator\Rules\KnownArgumentNamesOnDirectives  unknownDirectiveArgMessage, getSDLVisitor, getVisitor, getASTVisitor
 id = "validate-knownargumentnamesondirectives"
 upstream = "KnownArgumentNamesOnDirectives"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_knownargumentnamesondirectives"]
 
 [[ability]]
-# GraphQL\Validator\Rules\ProvidedRequiredArgumentsOnDirectives  missingDirectiveArgMessage, getSDLVisitor, getVisitor, getASTVisitor
 id = "validate-providedrequiredargumentsondirectives"
 upstream = "ProvidedRequiredArgumentsOnDirectives"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_providedrequiredargumentsondirectives"]
 
 [[ability]]
-# Rebing\GraphQL\Console\EnumMakeCommand
 id = "make-enum"
 upstream = "EnumMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\ExecutionMiddlewareMakeCommand
 id = "make-executionmiddleware"
 upstream = "ExecutionMiddlewareMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\FieldMakeCommand
 id = "make-field"
 upstream = "FieldMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\InputMakeCommand
 id = "make-input"
 upstream = "InputMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\InterfaceMakeCommand
 id = "make-interface"
 upstream = "InterfaceMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\MiddlewareMakeCommand
 id = "make-middleware"
 upstream = "MiddlewareMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\MutationMakeCommand
 id = "make-mutation"
 upstream = "MutationMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\QueryMakeCommand
 id = "make-query"
 upstream = "QueryMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\ScalarMakeCommand
 id = "make-scalar"
 upstream = "ScalarMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\SchemaConfigMakeCommand
 id = "make-schemaconfig"
 upstream = "SchemaConfigMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\TypeMakeCommand
 id = "make-type"
 upstream = "TypeMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# Rebing\GraphQL\Console\UnionMakeCommand
 id = "make-union"
 upstream = "UnionMakeCommand"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
 
 [[ability]]
-# GraphQL\Utils\LexicalDistance  __construct, measure
-# GraphQL\Utils\TypeInfo  __construct, getParentTypeStack, getFieldDefStack, extractTypes, extractTypesFromDirectives, getParentInputType, getArgument, getEnumValue, enter, getType, getParentType, getDirective, getFieldDef, getDefaultValue, getInputType, leave
-# GraphQL\Validator\DocumentValidator  validate, allRules, defaultRules, securityRules, sdlRules, getRule, addRule, removeRule, validateSDL, assertValidSDL, assertValidSDLExtension
-# GraphQL\Validator\QueryValidationContext  __construct, reportError, spendFragmentWork, spendFieldComparisonWork, countFieldConflict, enterFieldComparison, leaveFieldComparison, getErrors, getDocument, getSchema, getRecursiveVariableUsages, getRecursivelyReferencedFragments, getRecursivelyReferencedFragmentsForOperations, getFragmentSpreads, getFragment, getType, getParentType, getInputType, getParentInputType, getFieldDef, getDirective, getArgument
-# GraphQL\Validator\Rules\CustomValidationRule  __construct, getVisitor
-# GraphQL\Validator\Rules\QuerySecurityRule
-# GraphQL\Validator\Rules\ValidationRule  getName, getVisitor, getSDLVisitor
-# GraphQL\Validator\SDLValidationContext  __construct, reportError, getErrors, getDocument, getSchema
-# GraphQL\Validator\ValidationAborted
-# GraphQL\Validator\ValidationContext  reportError, getErrors, getDocument, getSchema
 id = "validation-diagnostics"
 upstream = "Validation messages, suggestions and secondary errors"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
 
 [[ability]]
-# GraphQL\Utils\SchemaPrinter  doPrint, printIntrospectionSchema, printType
 id = "schema-format"
 upstream = "SchemaPrinter formatting"
 status = "covered"
@@ -759,96 +550,24 @@ status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::subscription_rule"]
 
 [[ability]]
-# GraphQL\Language\Lexer  __construct, advance, lookahead
-# GraphQL\Language\Token  __construct, getDescription, __serialize, __unserialize, toArray
 id = "tokens"
 upstream = "Lexer advance, lookahead, token spans, escape decoding and comments"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::tokens"]
 
 [[ability]]
-# GraphQL\Language\Parser  parse, parseValue, parseType, __callStatic, __construct
 id = "document-options"
 upstream = "Parser source locations, legacy SDL and fragment syntax options"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::syntax_options"]
 
 [[ability]]
-# GraphQL\Language\AST\ArgumentNode
-# GraphQL\Language\AST\BooleanValueNode
-# GraphQL\Language\AST\DefinitionNode
-# GraphQL\Language\AST\DirectiveDefinitionNode  __construct
-# GraphQL\Language\AST\DirectiveNode  __construct
-# GraphQL\Language\AST\DocumentNode
-# GraphQL\Language\AST\EnumTypeDefinitionNode  getName, __construct
-# GraphQL\Language\AST\EnumTypeExtensionNode  __construct, getName
-# GraphQL\Language\AST\EnumValueDefinitionNode
-# GraphQL\Language\AST\EnumValueNode
-# GraphQL\Language\AST\ExecutableDefinitionNode
-# GraphQL\Language\AST\FieldDefinitionNode
-# GraphQL\Language\AST\FieldNode  __construct
-# GraphQL\Language\AST\FloatValueNode
-# GraphQL\Language\AST\FragmentDefinitionNode  __construct, getSelectionSet
-# GraphQL\Language\AST\FragmentSpreadNode  __construct
-# GraphQL\Language\AST\HasSelectionSet  getSelectionSet
-# GraphQL\Language\AST\InlineFragmentNode  __construct
-# GraphQL\Language\AST\InputObjectTypeDefinitionNode  getName, __construct
-# GraphQL\Language\AST\InputObjectTypeExtensionNode  getName
-# GraphQL\Language\AST\InputValueDefinitionNode
-# GraphQL\Language\AST\IntValueNode
-# GraphQL\Language\AST\InterfaceTypeDefinitionNode  getName
-# GraphQL\Language\AST\InterfaceTypeExtensionNode  getName
-# GraphQL\Language\AST\ListTypeNode
-# GraphQL\Language\AST\ListValueNode
-# GraphQL\Language\AST\Location  create, __construct, toArray
-# GraphQL\Language\AST\NameNode
-# GraphQL\Language\AST\NamedTypeNode
-# GraphQL\Language\AST\Node  __construct, cloneDeep, __toString, jsonSerialize, toArray
-# GraphQL\Language\AST\NodeKind
-# GraphQL\Language\AST\NodeList  __construct, offsetExists, offsetGet, offsetSet, offsetUnset, getIterator, count, splice, merge, reindex, cloneDeep
-# GraphQL\Language\AST\NonNullTypeNode
-# GraphQL\Language\AST\NullValueNode
-# GraphQL\Language\AST\ObjectFieldNode
-# GraphQL\Language\AST\ObjectTypeDefinitionNode  getName
-# GraphQL\Language\AST\ObjectTypeExtensionNode  getName
-# GraphQL\Language\AST\ObjectValueNode
-# GraphQL\Language\AST\OperationDefinitionNode  __construct, getSelectionSet
-# GraphQL\Language\AST\OperationTypeDefinitionNode
-# GraphQL\Language\AST\ScalarTypeDefinitionNode  getName
-# GraphQL\Language\AST\ScalarTypeExtensionNode  getName
-# GraphQL\Language\AST\SchemaDefinitionNode
-# GraphQL\Language\AST\SchemaExtensionNode
-# GraphQL\Language\AST\SelectionNode
-# GraphQL\Language\AST\SelectionSetNode
-# GraphQL\Language\AST\StringValueNode
-# GraphQL\Language\AST\TypeDefinitionNode  getName
-# GraphQL\Language\AST\TypeExtensionNode  getName
-# GraphQL\Language\AST\TypeNode
-# GraphQL\Language\AST\TypeSystemDefinitionNode
-# GraphQL\Language\AST\TypeSystemExtensionNode
-# GraphQL\Language\AST\UnionTypeDefinitionNode  getName
-# GraphQL\Language\AST\UnionTypeExtensionNode  getName
-# GraphQL\Language\AST\ValueNode
-# GraphQL\Language\AST\VariableDefinitionNode  __construct
-# GraphQL\Language\AST\VariableNode
-# GraphQL\Language\BlockString  dedentBlockStringLines, getIndentation, print
-# GraphQL\Language\DirectiveLocation  has
-# GraphQL\Language\LocationCheckpoint  __construct
-# GraphQL\Language\Printer  doPrint, stripIgnoredCharacters
-# GraphQL\Language\Visitor  visit, stop, skipNode, removeNode, visitInParallel, visitWithTypeInfo
-# GraphQL\Language\VisitorOperation
-# GraphQL\Language\VisitorRemoveNode
-# GraphQL\Language\VisitorSkipNode
-# GraphQL\Language\VisitorStop
-# GraphQL\Utils\AST  fromArray, toArray, astFromValue, valueFromAST, valueFromASTUntyped, typeFromAST, getOperationAST, concatAST
 id = "ast"
 upstream = "Ordered AST, Visitor replacement, skip, stop, removal, Printer and block strings"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
 
 [[ability]]
-# GraphQL\Language\Source  __construct, getLocation, getLine
-# GraphQL\Language\SourceLocation  __construct, toArray, toSerializableArray, jsonSerialize
 id = "source"
 upstream = "Source locations, stripping ignored characters and named spread depth"
 status = "covered"
@@ -861,9 +580,6 @@ status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/scalars.rs::coercion_stages"]
 
 [[ability]]
-# GraphQL\Type\SchemaValidationContext  __construct, getErrors, validateRootTypes, validateScalarOverrides, reportError, validateDirectives, validateDirectiveDefinitions, validateTypes, duplicateType
-# GraphQL\Type\Validation\InputObjectCircularRefs  __construct, validate
-# GraphQL\Utils\TypeComparators  isEqualType, isTypeSubTypeOf
 id = "contracts"
 upstream = "SchemaValidationContext interface contracts, unique union members and InputObjectCircularRefs"
 status = "covered"
@@ -876,21 +592,18 @@ status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::schema_rules"]
 
 [[ability]]
-# GraphQL\Utils\SchemaExtender  extend
 id = "extend"
 upstream = "SchemaExtender extend and reference preservation"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip"]
 
 [[ability]]
-# GraphQL\Utils\BuildClientSchema  __construct, build, buildSchema, invalidOrIncompleteIntrospectionResult, getInterfaceType, buildInputValue, buildDirective
 id = "client"
 upstream = "BuildClientSchema from introspection"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip"]
 
 [[ability]]
-# GraphQL\Utils\BreakingChangesFinder  findBreakingChanges, findRemovedTypes, findTypesThatChangedKind, findFieldsThatChangedTypeOnObjectOrInterfaceTypes, findFieldsThatChangedTypeOnInputObjectTypes, findTypesRemovedFromUnions, findValuesRemovedFromEnums, findArgChanges, findInterfacesRemovedFromObjectTypes, findRemovedDirectives, findRemovedDirectiveArgs, findRemovedArgsForDirectives, findAddedNonNullDirectiveArgs, findAddedArgsForDirective, findRemovedDirectiveLocations, findRemovedLocationsForDirective, findDangerousChanges, findValuesAddedToEnums, findInterfacesAddedToObjectTypes, findTypesAddedToUnions
 id = "changes"
 upstream = "BreakingChangesFinder breaking and dangerous change groups"
 status = "covered"
@@ -915,20 +628,12 @@ status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/php.rs::executor_inputs"]
 
 [[ability]]
-# Rebing\GraphQL\GraphQLController  query
 id = "laravel-http"
 upstream = "GraphQLController JSON and raw operations, batching, read-only GET and APQ"
 status = "covered"
 tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
 
 [[ability]]
-# GraphQL\Error\Warning  setWarningHandler, suppress, enable, warnOnce, warn
-# GraphQL\Executor\Promise\Adapter\AmpFutureAdapter  isThenable, convertThenable, then, create, createFulfilled, createRejected, all
-# GraphQL\Executor\Promise\Adapter\AmpPromiseAdapter  isThenable, convertThenable, then, create, createFulfilled, createRejected, all
-# GraphQL\Executor\Promise\Adapter\ReactPromiseAdapter  isThenable, convertThenable, then, create, createFulfilled, createRejected, all
-# GraphQL\Type\Definition\PhpEnumType  __construct, serialize, parseValue
-# GraphQL\Utils\PhpDoc  unwrap, unpad
-# Rebing\GraphQL\Support\Contracts\ResolverParameterInjector  supports, resolve
 id = "php-runtime"
 upstream = "PHP service container, reflection, PHP enums, warning hooks and event loop adapters"
 status = "diverged"
@@ -943,5 +648,1989 @@ reason = "GET always uses read-only operation selection, even if the application
 [[ability]]
 id = "upload-binding"
 upstream = "UploadType multipart variable mapping"
+status = "diverged"
+reason = "Laravel binds a single file to a top-level variable on a dedicated route."
+
+# Generated PHP class inventory
+# Run conformance/parity.py in the fixture owner after updating classes.tsv.
+
+[[ability]]
+# __construct, create
+id = "graphql.deferred"
+upstream = "GraphQL\\Deferred"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::nested_lists"]
+
+[[ability]]
+# isClientSafe
+id = "graphql.error.clientaware"
+upstream = "GraphQL\\Error\\ClientAware"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+# make, printInputPath, printInvalidValue
+id = "graphql.error.coercionerror"
+upstream = "GraphQL\\Error\\CoercionError"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+id = "graphql.error.debugflag"
+upstream = "GraphQL\\Error\\DebugFlag"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+# __construct, createLocatedError, isClientSafe, getSource, getPositions, getLocations, getNodes, getPath, getUnaliasedPath, getExtensions, jsonSerialize, __toString
+id = "graphql.error.error"
+upstream = "GraphQL\\Error\\Error"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+# setInternalErrorMessage, printError, createFromException, addDebugEntries, prepareFormatter, toSafeTrace, printVar
+id = "graphql.error.formattederror"
+upstream = "GraphQL\\Error\\FormattedError"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_options"]
+
+[[ability]]
+id = "graphql.error.invariantviolation"
+upstream = "GraphQL\\Error\\InvariantViolation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+# getExtensions
+id = "graphql.error.providesextensions"
+upstream = "GraphQL\\Error\\ProvidesExtensions"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+id = "graphql.error.serializationerror"
+upstream = "GraphQL\\Error\\SerializationError"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+# __construct
+id = "graphql.error.syntaxerror"
+upstream = "GraphQL\\Error\\SyntaxError"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+# isClientSafe
+id = "graphql.error.usererror"
+upstream = "GraphQL\\Error\\UserError"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+# setWarningHandler, suppress, enable, warnOnce, warn
+id = "graphql.error.warning"
+upstream = "GraphQL\\Error\\Warning"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# calculate
+id = "graphql.executor.complexity"
+upstream = "GraphQL\\Executor\\Complexity"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_options"]
+
+[[ability]]
+# __construct, addError
+id = "graphql.executor.executioncontext"
+upstream = "GraphQL\\Executor\\ExecutionContext"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, setErrorFormatter, setErrorsHandler, jsonSerialize, toArray
+id = "graphql.executor.executionresult"
+upstream = "GraphQL\\Executor\\ExecutionResult"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_options"]
+
+[[ability]]
+# getDefaultFieldResolver, setDefaultFieldResolver, getDefaultArgsMapper, setDefaultArgsMapper, getDefaultPromiseAdapter, setDefaultPromiseAdapter, getImplementationFactory, setImplementationFactory, execute, promiseToExecute, defaultFieldResolver, defaultArgsMapper
+id = "graphql.executor.executor"
+upstream = "GraphQL\\Executor\\Executor"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# doExecute
+id = "graphql.executor.executorimplementation"
+upstream = "GraphQL\\Executor\\ExecutorImplementation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, doExecute
+id = "graphql.executor.promiseexecutor"
+upstream = "GraphQL\\Executor\\PromiseExecutor"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/deferred.rs::sibling_schedule"]
+
+[[ability]]
+# isThenable, convertThenable, then, create, createFulfilled, createRejected, all
+id = "graphql.executor.promise.adapter.ampfutureadapter"
+upstream = "GraphQL\\Executor\\Promise\\Adapter\\AmpFutureAdapter"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# isThenable, convertThenable, then, create, createFulfilled, createRejected, all
+id = "graphql.executor.promise.adapter.amppromiseadapter"
+upstream = "GraphQL\\Executor\\Promise\\Adapter\\AmpPromiseAdapter"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# isThenable, convertThenable, then, create, createFulfilled, createRejected, all
+id = "graphql.executor.promise.adapter.reactpromiseadapter"
+upstream = "GraphQL\\Executor\\Promise\\Adapter\\ReactPromiseAdapter"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# runQueue, getQueue, resolve, reject, then
+id = "graphql.executor.promise.adapter.syncpromise"
+upstream = "GraphQL\\Executor\\Promise\\Adapter\\SyncPromise"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::nested_lists"]
+
+[[ability]]
+# isThenable, convertThenable, then, create, createFulfilled, createRejected, all, wait
+id = "graphql.executor.promise.adapter.syncpromiseadapter"
+upstream = "GraphQL\\Executor\\Promise\\Adapter\\SyncPromiseAdapter"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::nested_lists"]
+
+[[ability]]
+# enqueue, run, isEmpty, count, queue
+id = "graphql.executor.promise.adapter.syncpromisequeue"
+upstream = "GraphQL\\Executor\\Promise\\Adapter\\SyncPromiseQueue"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::nested_lists"]
+
+[[ability]]
+# __construct, then
+id = "graphql.executor.promise.promise"
+upstream = "GraphQL\\Executor\\Promise\\Promise"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::nested_lists"]
+
+[[ability]]
+# isThenable, convertThenable, then, create, createFulfilled, createRejected, all
+id = "graphql.executor.promise.promiseadapter"
+upstream = "GraphQL\\Executor\\Promise\\PromiseAdapter"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::nested_lists"]
+
+[[ability]]
+# create, doExecute, onError
+id = "graphql.executor.referenceexecutor"
+upstream = "GraphQL\\Executor\\ReferenceExecutor"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# self
+id = "graphql.executor.scopedcontext"
+upstream = "GraphQL\\Executor\\ScopedContext"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# getVariableValues, getDirectiveValues, getArgumentValues, getArgumentValuesForMap
+id = "graphql.executor.values"
+upstream = "GraphQL\\Executor\\Values"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::input_values"]
+
+[[ability]]
+# executeQuery, promiseToExecute, getStandardDirectives, getStandardTypes, overrideStandardTypes, getStandardValidationRules, setDefaultFieldResolver, setDefaultArgsMapper
+id = "graphql.graphql"
+upstream = "GraphQL\\GraphQL"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+id = "graphql.language.ast.argumentnode"
+upstream = "GraphQL\\Language\\AST\\ArgumentNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.booleanvaluenode"
+upstream = "GraphQL\\Language\\AST\\BooleanValueNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.definitionnode"
+upstream = "GraphQL\\Language\\AST\\DefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct
+id = "graphql.language.ast.directivedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\DirectiveDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct
+id = "graphql.language.ast.directivenode"
+upstream = "GraphQL\\Language\\AST\\DirectiveNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.documentnode"
+upstream = "GraphQL\\Language\\AST\\DocumentNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName, __construct
+id = "graphql.language.ast.enumtypedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\EnumTypeDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct, getName
+id = "graphql.language.ast.enumtypeextensionnode"
+upstream = "GraphQL\\Language\\AST\\EnumTypeExtensionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.enumvaluedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\EnumValueDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.enumvaluenode"
+upstream = "GraphQL\\Language\\AST\\EnumValueNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.executabledefinitionnode"
+upstream = "GraphQL\\Language\\AST\\ExecutableDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.fielddefinitionnode"
+upstream = "GraphQL\\Language\\AST\\FieldDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct
+id = "graphql.language.ast.fieldnode"
+upstream = "GraphQL\\Language\\AST\\FieldNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.floatvaluenode"
+upstream = "GraphQL\\Language\\AST\\FloatValueNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct, getSelectionSet
+id = "graphql.language.ast.fragmentdefinitionnode"
+upstream = "GraphQL\\Language\\AST\\FragmentDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct
+id = "graphql.language.ast.fragmentspreadnode"
+upstream = "GraphQL\\Language\\AST\\FragmentSpreadNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getSelectionSet
+id = "graphql.language.ast.hasselectionset"
+upstream = "GraphQL\\Language\\AST\\HasSelectionSet"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct
+id = "graphql.language.ast.inlinefragmentnode"
+upstream = "GraphQL\\Language\\AST\\InlineFragmentNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName, __construct
+id = "graphql.language.ast.inputobjecttypedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\InputObjectTypeDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.inputobjecttypeextensionnode"
+upstream = "GraphQL\\Language\\AST\\InputObjectTypeExtensionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.inputvaluedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\InputValueDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.intvaluenode"
+upstream = "GraphQL\\Language\\AST\\IntValueNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.interfacetypedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\InterfaceTypeDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.interfacetypeextensionnode"
+upstream = "GraphQL\\Language\\AST\\InterfaceTypeExtensionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.listtypenode"
+upstream = "GraphQL\\Language\\AST\\ListTypeNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.listvaluenode"
+upstream = "GraphQL\\Language\\AST\\ListValueNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# create, __construct, toArray
+id = "graphql.language.ast.location"
+upstream = "GraphQL\\Language\\AST\\Location"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.namenode"
+upstream = "GraphQL\\Language\\AST\\NameNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.namedtypenode"
+upstream = "GraphQL\\Language\\AST\\NamedTypeNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct, cloneDeep, __toString, jsonSerialize, toArray
+id = "graphql.language.ast.node"
+upstream = "GraphQL\\Language\\AST\\Node"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.nodekind"
+upstream = "GraphQL\\Language\\AST\\NodeKind"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct, offsetExists, offsetGet, offsetSet, offsetUnset, getIterator, count, splice, merge, reindex, cloneDeep
+id = "graphql.language.ast.nodelist"
+upstream = "GraphQL\\Language\\AST\\NodeList"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.nonnulltypenode"
+upstream = "GraphQL\\Language\\AST\\NonNullTypeNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.nullvaluenode"
+upstream = "GraphQL\\Language\\AST\\NullValueNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.objectfieldnode"
+upstream = "GraphQL\\Language\\AST\\ObjectFieldNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.objecttypedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\ObjectTypeDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.objecttypeextensionnode"
+upstream = "GraphQL\\Language\\AST\\ObjectTypeExtensionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.objectvaluenode"
+upstream = "GraphQL\\Language\\AST\\ObjectValueNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct, getSelectionSet
+id = "graphql.language.ast.operationdefinitionnode"
+upstream = "GraphQL\\Language\\AST\\OperationDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.operationtypedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\OperationTypeDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.scalartypedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\ScalarTypeDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.scalartypeextensionnode"
+upstream = "GraphQL\\Language\\AST\\ScalarTypeExtensionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.schemadefinitionnode"
+upstream = "GraphQL\\Language\\AST\\SchemaDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.schemaextensionnode"
+upstream = "GraphQL\\Language\\AST\\SchemaExtensionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.selectionnode"
+upstream = "GraphQL\\Language\\AST\\SelectionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.selectionsetnode"
+upstream = "GraphQL\\Language\\AST\\SelectionSetNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.stringvaluenode"
+upstream = "GraphQL\\Language\\AST\\StringValueNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.typedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\TypeDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.typeextensionnode"
+upstream = "GraphQL\\Language\\AST\\TypeExtensionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.typenode"
+upstream = "GraphQL\\Language\\AST\\TypeNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.typesystemdefinitionnode"
+upstream = "GraphQL\\Language\\AST\\TypeSystemDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.typesystemextensionnode"
+upstream = "GraphQL\\Language\\AST\\TypeSystemExtensionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.uniontypedefinitionnode"
+upstream = "GraphQL\\Language\\AST\\UnionTypeDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# getName
+id = "graphql.language.ast.uniontypeextensionnode"
+upstream = "GraphQL\\Language\\AST\\UnionTypeExtensionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.valuenode"
+upstream = "GraphQL\\Language\\AST\\ValueNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct
+id = "graphql.language.ast.variabledefinitionnode"
+upstream = "GraphQL\\Language\\AST\\VariableDefinitionNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.ast.variablenode"
+upstream = "GraphQL\\Language\\AST\\VariableNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# dedentBlockStringLines, getIndentation, string
+id = "graphql.language.blockstring"
+upstream = "GraphQL\\Language\\BlockString"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# has
+id = "graphql.language.directivelocation"
+upstream = "GraphQL\\Language\\DirectiveLocation"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct, advance, lookahead
+id = "graphql.language.lexer"
+upstream = "GraphQL\\Language\\Lexer"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::tokens"]
+
+[[ability]]
+# __construct
+id = "graphql.language.locationcheckpoint"
+upstream = "GraphQL\\Language\\LocationCheckpoint"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# parse, parseValue, parseType, __callStatic, __construct
+id = "graphql.language.parser"
+upstream = "GraphQL\\Language\\Parser"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::syntax_options"]
+
+[[ability]]
+# doPrint, stripIgnoredCharacters
+id = "graphql.language.printer"
+upstream = "GraphQL\\Language\\Printer"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+# __construct, getLocation, getLine
+id = "graphql.language.source"
+upstream = "GraphQL\\Language\\Source"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::source_and_fragments"]
+
+[[ability]]
+# __construct, toArray, toSerializableArray, jsonSerialize
+id = "graphql.language.sourcelocation"
+upstream = "GraphQL\\Language\\SourceLocation"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::source_and_fragments"]
+
+[[ability]]
+# __construct, getDescription, __serialize, __unserialize, toArray
+id = "graphql.language.token"
+upstream = "GraphQL\\Language\\Token"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::tokens"]
+
+[[ability]]
+# visit, stop, skipNode, removeNode, visitInParallel, visitWithTypeInfo
+id = "graphql.language.visitor"
+upstream = "GraphQL\\Language\\Visitor"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::syntax_helpers"]
+
+[[ability]]
+id = "graphql.language.visitoroperation"
+upstream = "GraphQL\\Language\\VisitorOperation"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.visitorremovenode"
+upstream = "GraphQL\\Language\\VisitorRemoveNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.visitorskipnode"
+upstream = "GraphQL\\Language\\VisitorSkipNode"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.language.visitorstop"
+upstream = "GraphQL\\Language\\VisitorStop"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/language.rs::visit_and_print"]
+
+[[ability]]
+id = "graphql.server.exception.batchedqueriesarenotsupported"
+upstream = "GraphQL\\Server\\Exception\\BatchedQueriesAreNotSupported"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.cannotparsejsonbody"
+upstream = "GraphQL\\Server\\Exception\\CannotParseJsonBody"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.cannotparsevariables"
+upstream = "GraphQL\\Server\\Exception\\CannotParseVariables"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.cannotreadbody"
+upstream = "GraphQL\\Server\\Exception\\CannotReadBody"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.failedtodetermineoperationtype"
+upstream = "GraphQL\\Server\\Exception\\FailedToDetermineOperationType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.getmethodsupportsonlyqueryoperation"
+upstream = "GraphQL\\Server\\Exception\\GetMethodSupportsOnlyQueryOperation"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.httpmethodnotsupported"
+upstream = "GraphQL\\Server\\Exception\\HttpMethodNotSupported"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.invalidoperationparameter"
+upstream = "GraphQL\\Server\\Exception\\InvalidOperationParameter"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.invalidqueryidparameter"
+upstream = "GraphQL\\Server\\Exception\\InvalidQueryIdParameter"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.invalidqueryparameter"
+upstream = "GraphQL\\Server\\Exception\\InvalidQueryParameter"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.missingcontenttypeheader"
+upstream = "GraphQL\\Server\\Exception\\MissingContentTypeHeader"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.missingqueryorqueryidparameter"
+upstream = "GraphQL\\Server\\Exception\\MissingQueryOrQueryIdParameter"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.persistedqueriesarenotsupported"
+upstream = "GraphQL\\Server\\Exception\\PersistedQueriesAreNotSupported"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+id = "graphql.server.exception.unexpectedcontenttype"
+upstream = "GraphQL\\Server\\Exception\\UnexpectedContentType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+# parseHttpRequest, parseRequestParams, validateOperationParams, executeOperation, executeBatch, sendResponse, parsePsrRequest, toPsrResponse
+id = "graphql.server.helper"
+upstream = "GraphQL\\Server\\Helper"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+# create
+id = "graphql.server.operationparams"
+upstream = "GraphQL\\Server\\OperationParams"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::input_values"]
+
+[[ability]]
+# isClientSafe
+id = "graphql.server.requesterror"
+upstream = "GraphQL\\Server\\RequestError"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+# create, setSchema, setContext, setRootValue, setErrorFormatter, setErrorsHandler, setValidationRules, setFieldResolver, setPersistedQueryLoader, setDebugFlag, setQueryBatching, setPromiseAdapter, setExecutionOptions, getContext, getRootValue, getSchema, getErrorFormatter, getErrorsHandler, getPromiseAdapter, getValidationRules, getFieldResolver, getPersistedQueryLoader, getDebugFlag, getQueryBatching, getExecutionOptions
+id = "graphql.server.serverconfig"
+upstream = "GraphQL\\Server\\ServerConfig"
+status = "diverged"
+reason = "Use native schema and HTTP options. PSR request and response factories are specific to PHP."
+
+[[ability]]
+# __construct, handleRequest, executeRequest, processPsrRequest, executePsrRequest
+id = "graphql.server.standardserver"
+upstream = "GraphQL\\Server\\StandardServer"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+# resolveValue, resolveType
+id = "graphql.type.definition.abstracttype"
+upstream = "GraphQL\\Type\\Definition\\AbstractType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+
+[[ability]]
+# __construct, listFromConfig, getType, defaultValueExists, isRequired, isDeprecated, assertValid
+id = "graphql.type.definition.argument"
+upstream = "GraphQL\\Type\\Definition\\Argument"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# serialize, parseValue, parseLiteral
+id = "graphql.type.definition.booleantype"
+upstream = "GraphQL\\Type\\Definition\\BooleanType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+id = "graphql.type.definition.compositetype"
+upstream = "GraphQL\\Type\\Definition\\CompositeType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, serialize, parseValue, parseLiteral, assertValid
+id = "graphql.type.definition.customscalartype"
+upstream = "GraphQL\\Type\\Definition\\CustomScalarType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct
+id = "graphql.type.definition.deprecated"
+upstream = "GraphQL\\Type\\Definition\\Deprecated"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct
+id = "graphql.type.definition.description"
+upstream = "GraphQL\\Type\\Definition\\Description"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, builtInDirectives, getInternalDirectives, includeDirective, skipDirective, deprecatedDirective, oneOfDirective, specifiedByDirective, isBuiltInDirective, isSpecifiedDirective, resetCachedInstances
+id = "graphql.type.definition.directive"
+upstream = "GraphQL\\Type\\Definition\\Directive"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, getValue, getValues, serialize, parseValue, parseLiteral, assertValid, astNode, extensionASTNodes
+id = "graphql.type.definition.enumtype"
+upstream = "GraphQL\\Type\\Definition\\EnumType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::syntax_helpers"]
+
+[[ability]]
+# __construct, isDeprecated
+id = "graphql.type.definition.enumvaluedefinition"
+upstream = "GraphQL\\Type\\Definition\\EnumValueDefinition"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, defineFieldMap, getArg, getName, getType, isVisible, isDeprecated, assertValid
+id = "graphql.type.definition.fielddefinition"
+upstream = "GraphQL\\Type\\Definition\\FieldDefinition"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# serialize, parseValue, parseLiteral
+id = "graphql.type.definition.floattype"
+upstream = "GraphQL\\Type\\Definition\\FloatType"
+status = "diverged"
+reason = "The JSON transport requires finite floats. A literal outside that range fails coercion."
+
+[[ability]]
+# getField, hasField, findField, getFields, getVisibleFields, getFieldNames
+id = "graphql.type.definition.hasfieldstype"
+upstream = "GraphQL\\Type\\Definition\\HasFieldsType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# getField, findField, hasField, getFields, getVisibleFields, getFieldNames
+id = "graphql.type.definition.hasfieldstypeimplementation"
+upstream = "GraphQL\\Type\\Definition\\HasFieldsTypeImplementation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# serialize, parseValue, parseLiteral
+id = "graphql.type.definition.idtype"
+upstream = "GraphQL\\Type\\Definition\\IDType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# implementsInterface, getInterfaces
+id = "graphql.type.definition.implementingtype"
+upstream = "GraphQL\\Type\\Definition\\ImplementingType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# implementsInterface, getInterfaces
+id = "graphql.type.definition.implementingtypeimplementation"
+upstream = "GraphQL\\Type\\Definition\\ImplementingTypeImplementation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, getType, defaultValueExists, isRequired, isDeprecated, assertValid
+id = "graphql.type.definition.inputobjectfield"
+upstream = "GraphQL\\Type\\Definition\\InputObjectField"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, getField, findField, hasField, isOneOf, getFields, parseValue, assertValid, astNode, extensionASTNodes
+id = "graphql.type.definition.inputobjecttype"
+upstream = "GraphQL\\Type\\Definition\\InputObjectType"
+status = "diverged"
+reason = "An empty input object stays an object when passed to a native resolver. PHP arrays may encode as lists."
+
+[[ability]]
+id = "graphql.type.definition.inputtype"
+upstream = "GraphQL\\Type\\Definition\\InputType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# serialize, parseValue, parseLiteral
+id = "graphql.type.definition.inttype"
+upstream = "GraphQL\\Type\\Definition\\IntType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, assertInterfaceType, resolveValue, resolveType, assertValid, astNode, extensionASTNodes
+id = "graphql.type.definition.interfacetype"
+upstream = "GraphQL\\Type\\Definition\\InterfaceType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+
+[[ability]]
+# serialize, parseValue, parseLiteral
+id = "graphql.type.definition.leaftype"
+upstream = "GraphQL\\Type\\Definition\\LeafType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, toString, getWrappedType, getInnermostType
+id = "graphql.type.definition.listoftype"
+upstream = "GraphQL\\Type\\Definition\\ListOfType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, countVisit, countSelection
+id = "graphql.type.definition.lookaheadcounter"
+upstream = "GraphQL\\Type\\Definition\\LookAheadCounter"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+
+[[ability]]
+# assertValid, isBuiltInType, name, description, astNode, extensionASTNodes
+id = "graphql.type.definition.namedtype"
+upstream = "GraphQL\\Type\\Definition\\NamedType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# toString, isBuiltInType, name, description
+id = "graphql.type.definition.namedtypeimplementation"
+upstream = "GraphQL\\Type\\Definition\\NamedTypeImplementation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, toString, getWrappedType, getInnermostType
+id = "graphql.type.definition.nonnull"
+upstream = "GraphQL\\Type\\Definition\\NonNull"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+id = "graphql.type.definition.nullabletype"
+upstream = "GraphQL\\Type\\Definition\\NullableType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, assertObjectType, isTypeOf, assertValid, astNode, extensionASTNodes
+id = "graphql.type.definition.objecttype"
+upstream = "GraphQL\\Type\\Definition\\ObjectType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+id = "graphql.type.definition.outputtype"
+upstream = "GraphQL\\Type\\Definition\\OutputType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, serialize, parseValue
+id = "graphql.type.definition.phpenumtype"
+upstream = "GraphQL\\Type\\Definition\\PhpEnumType"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# __construct, queryPlan, getReferencedTypes, hasType, getReferencedFields, hasField, subFields
+id = "graphql.type.definition.queryplan"
+upstream = "GraphQL\\Type\\Definition\\QueryPlan"
+status = "diverged"
+reason = "Lookahead indexes selected paths. PHP implementor grouping and cost counters are unavailable."
+
+[[ability]]
+# __construct, getFieldSelection, getFieldSelectionWithAliases, lookAhead
+id = "graphql.type.definition.resolveinfo"
+upstream = "GraphQL\\Type\\Definition\\ResolveInfo"
+status = "diverged"
+reason = "Resolvers receive the native selection tree and typed context. PHP reflection and implementor grouping are unavailable."
+
+[[ability]]
+# __construct, assertValid, astNode, extensionASTNodes
+id = "graphql.type.definition.scalartype"
+upstream = "GraphQL\\Type\\Definition\\ScalarType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# serialize, parseValue, parseLiteral
+id = "graphql.type.definition.stringtype"
+upstream = "GraphQL\\Type\\Definition\\StringType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# int, float, string, boolean, id, listOf, nonNull, builtInTypes, builtInScalars, getStandardTypes, overrideStandardTypes, isBuiltInScalar, isBuiltInScalarName, isInputType, getNamedType, isOutputType, isLeafType, isCompositeType, isAbstractType, getNullableType, toString, __toString, jsonSerialize
+id = "graphql.type.definition.type"
+upstream = "GraphQL\\Type\\Definition\\Type"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, isPossibleType, getTypes, resolveValue, resolveType, assertValid, astNode, extensionASTNodes
+id = "graphql.type.definition.uniontype"
+upstream = "GraphQL\\Type\\Definition\\UnionType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+
+[[ability]]
+id = "graphql.type.definition.unmodifiedtype"
+upstream = "GraphQL\\Type\\Definition\\UnmodifiedType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, getName, resolve
+id = "graphql.type.definition.unresolvedfielddefinition"
+upstream = "GraphQL\\Type\\Definition\\UnresolvedFieldDefinition"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# getWrappedType, getInnermostType
+id = "graphql.type.definition.wrappingtype"
+upstream = "GraphQL\\Type\\Definition\\WrappingType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# getIntrospectionQuery, fromSchema, isIntrospectionType, getTypes, _schema, _type, _typeKind, _field, _inputValue, _enumValue, _directive, _directiveLocation, schemaMetaFieldDef, typeMetaFieldDef, typeNameMetaFieldDef, resetCachedInstances
+id = "graphql.type.introspection"
+upstream = "GraphQL\\Type\\Introspection"
+status = "covered"
+tests = ["conformance/cases/graphql.json#type"]
+
+[[ability]]
+# __construct, getTypeMap, getDirectives, typeLoaderNotType, typeLoaderWrongTypeName, getOperationType, getQueryType, getMutationType, getSubscriptionType, getConfig, getType, hasType, resolveType, getPossibleTypes, getImplementations, isSubType, getDirective, assertValid, validate
+id = "graphql.type.schema"
+upstream = "GraphQL\\Type\\Schema"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# create, getDescription, setDescription, getQuery, setQuery, getMutation, setMutation, getSubscription, setSubscription, getTypes, setTypes, getScalarOverrides, setScalarOverrides, getDirectives, setDirectives, getSchemaDirectives, setSchemaDirectives, getTypeLoader, setTypeLoader, getAssumeValid, setAssumeValid, getAstNode, setAstNode, getExtensionASTNodes, setExtensionASTNodes
+id = "graphql.type.schemaconfig"
+upstream = "GraphQL\\Type\\SchemaConfig"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_options"]
+
+[[ability]]
+# __construct, getErrors, validateRootTypes, validateScalarOverrides, reportError, validateDirectives, validateDirectiveDefinitions, validateTypes, duplicateType
+id = "graphql.type.schemavalidationcontext"
+upstream = "GraphQL\\Type\\SchemaValidationContext"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::contracts"]
+
+[[ability]]
+id = "graphql.type.typekind"
+upstream = "GraphQL\\Type\\TypeKind"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, validate
+id = "graphql.type.validation.inputobjectcircularrefs"
+upstream = "GraphQL\\Type\\Validation\\InputObjectCircularRefs"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::contracts"]
+
+[[ability]]
+# fromArray, toArray, astFromValue, valueFromAST, valueFromASTUntyped, typeFromAST, getOperationAST, concatAST
+id = "graphql.utils.ast"
+upstream = "GraphQL\\Utils\\AST"
+status = "diverged"
+reason = "Typed literal and array conversion use native nodes. PHP source objects and array locations do not round-trip."
+
+[[ability]]
+# __construct, buildDirective, buildType, maybeBuildType, buildField, buildInputField, buildEnumValue
+id = "graphql.utils.astdefinitionbuilder"
+upstream = "GraphQL\\Utils\\ASTDefinitionBuilder"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# findBreakingChanges, findRemovedTypes, findTypesThatChangedKind, findFieldsThatChangedTypeOnObjectOrInterfaceTypes, findFieldsThatChangedTypeOnInputObjectTypes, findTypesRemovedFromUnions, findValuesRemovedFromEnums, findArgChanges, findInterfacesRemovedFromObjectTypes, findRemovedDirectives, findRemovedDirectiveArgs, findRemovedArgsForDirectives, findAddedNonNullDirectiveArgs, findAddedArgsForDirective, findRemovedDirectiveLocations, findRemovedLocationsForDirective, findDangerousChanges, findValuesAddedToEnums, findInterfacesAddedToObjectTypes, findTypesAddedToUnions
+id = "graphql.utils.breakingchangesfinder"
+upstream = "GraphQL\\Utils\\BreakingChangesFinder"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip"]
+
+[[ability]]
+# __construct, build, buildSchema, invalidOrIncompleteIntrospectionResult, getInterfaceType, buildInputValue, buildDirective
+id = "graphql.utils.buildclientschema"
+upstream = "GraphQL\\Utils\\BuildClientSchema"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip"]
+
+[[ability]]
+# __construct, build, buildAST, buildSchema, unknownType
+id = "graphql.utils.buildschema"
+upstream = "GraphQL\\Utils\\BuildSchema"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct, objects, interfaces
+id = "graphql.utils.interfaceimplementations"
+upstream = "GraphQL\\Utils\\InterfaceImplementations"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# __construct
+id = "graphql.utils.lazyexception"
+upstream = "GraphQL\\Utils\\LazyException"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# __construct, measure
+id = "graphql.utils.lexicaldistance"
+upstream = "GraphQL\\Utils\\LexicalDistance"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+
+[[ability]]
+# __construct, offsetExists, offsetGet, offsetSet, offsetUnset
+id = "graphql.utils.mixedstore"
+upstream = "GraphQL\\Utils\\MixedStore"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# has, add
+id = "graphql.utils.pairset"
+upstream = "GraphQL\\Utils\\PairSet"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# unwrap, unpad
+id = "graphql.utils.phpdoc"
+upstream = "GraphQL\\Utils\\PhpDoc"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# extend
+id = "graphql.utils.schemaextender"
+upstream = "GraphQL\\Utils\\SchemaExtender"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip"]
+
+[[ability]]
+# doPrint, printIntrospectionSchema, printType
+id = "graphql.utils.schemaprinter"
+upstream = "GraphQL\\Utils\\SchemaPrinter"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::round_trip"]
+
+[[ability]]
+# isEqualType, isTypeSubTypeOf
+id = "graphql.utils.typecomparators"
+upstream = "GraphQL\\Utils\\TypeComparators"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/types.rs::contracts"]
+
+[[ability]]
+# __construct, getParentTypeStack, getFieldDefStack, extractTypes, extractTypesFromDirectives, getParentInputType, getArgument, getEnumValue, enter, getType, getParentType, getDirective, getFieldDef, getDefaultValue, getInputType, leave
+id = "graphql.utils.typeinfo"
+upstream = "GraphQL\\Utils\\TypeInfo"
+status = "diverged"
+reason = "The visitor exposes the current typed scope. PHP stack getters and enum metadata are unavailable."
+
+[[ability]]
+# undefined, assign, printSafeJson, printSafe, chr, ord, charCodeAt, printCharCode, assertValidName, isValidNameError, quotedOrList, orList, suggestionList, extractKey, splitLines
+id = "graphql.utils.utils"
+upstream = "GraphQL\\Utils\\Utils"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# coerceInputValue
+id = "graphql.utils.value"
+upstream = "GraphQL\\Utils\\Value"
+status = "covered"
+tests = ["conformance/cases/graphql.json#fragment"]
+
+[[ability]]
+# validate, allRules, defaultRules, securityRules, sdlRules, getRule, addRule, removeRule, validateSDL, assertValidSDL, assertValidSDLExtension
+id = "graphql.validator.documentvalidator"
+upstream = "GraphQL\\Validator\\DocumentValidator"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+
+[[ability]]
+# __construct, reportError, spendFragmentWork, spendFieldComparisonWork, countFieldConflict, enterFieldComparison, leaveFieldComparison, getErrors, getDocument, getSchema, getRecursiveVariableUsages, getRecursivelyReferencedFragments, getRecursivelyReferencedFragmentsForOperations, getFragmentSpreads, getFragment, getType, getParentType, getInputType, getParentInputType, getFieldDef, getDirective, getArgument
+id = "graphql.validator.queryvalidationcontext"
+upstream = "GraphQL\\Validator\\QueryValidationContext"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+
+[[ability]]
+# __construct, getVisitor
+id = "graphql.validator.rules.customvalidationrule"
+upstream = "GraphQL\\Validator\\Rules\\CustomValidationRule"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+
+[[ability]]
+# __construct, setEnabled, getVisitor, introspectionDisabledMessage
+id = "graphql.validator.rules.disableintrospection"
+upstream = "GraphQL\\Validator\\Rules\\DisableIntrospection"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_rules"]
+
+[[ability]]
+# getVisitor, nonExecutableDefinitionMessage
+id = "graphql.validator.rules.executabledefinitions"
+upstream = "GraphQL\\Validator\\Rules\\ExecutableDefinitions"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-executabledefinitions"]
+
+[[ability]]
+# getVisitor, undefinedFieldMessage
+id = "graphql.validator.rules.fieldsoncorrecttype"
+upstream = "GraphQL\\Validator\\Rules\\FieldsOnCorrectType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-fieldsoncorrecttype"]
+
+[[ability]]
+# getVisitor, inlineFragmentOnNonCompositeErrorMessage, fragmentOnNonCompositeErrorMessage
+id = "graphql.validator.rules.fragmentsoncompositetypes"
+upstream = "GraphQL\\Validator\\Rules\\FragmentsOnCompositeTypes"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-fragmentsoncompositetypes"]
+
+[[ability]]
+# getVisitor, unknownArgMessage
+id = "graphql.validator.rules.knownargumentnames"
+upstream = "GraphQL\\Validator\\Rules\\KnownArgumentNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-knownargumentnames"]
+
+[[ability]]
+# unknownDirectiveArgMessage, getSDLVisitor, getVisitor, getASTVisitor
+id = "graphql.validator.rules.knownargumentnamesondirectives"
+upstream = "GraphQL\\Validator\\Rules\\KnownArgumentNamesOnDirectives"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_knownargumentnamesondirectives"]
+
+[[ability]]
+# getVisitor, getSDLVisitor, getASTVisitor, unknownDirectiveMessage, misplacedDirectiveMessage
+id = "graphql.validator.rules.knowndirectives"
+upstream = "GraphQL\\Validator\\Rules\\KnownDirectives"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-knowndirectives"]
+
+[[ability]]
+# getVisitor, unknownFragmentMessage
+id = "graphql.validator.rules.knownfragmentnames"
+upstream = "GraphQL\\Validator\\Rules\\KnownFragmentNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-knownfragmentnames"]
+
+[[ability]]
+# getVisitor, getSDLVisitor, getASTVisitor, unknownTypeMessage
+id = "graphql.validator.rules.knowntypenames"
+upstream = "GraphQL\\Validator\\Rules\\KnownTypeNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-knowntypenames"]
+
+[[ability]]
+# getVisitor, anonOperationNotAloneMessage
+id = "graphql.validator.rules.loneanonymousoperation"
+upstream = "GraphQL\\Validator\\Rules\\LoneAnonymousOperation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-loneanonymousoperation"]
+
+[[ability]]
+# schemaDefinitionNotAloneMessage, canNotDefineSchemaWithinExtensionMessage, getSDLVisitor
+id = "graphql.validator.rules.loneschemadefinition"
+upstream = "GraphQL\\Validator\\Rules\\LoneSchemaDefinition"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_loneschemadefinition"]
+
+[[ability]]
+# getVisitor, cycleErrorMessage
+id = "graphql.validator.rules.nofragmentcycles"
+upstream = "GraphQL\\Validator\\Rules\\NoFragmentCycles"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-nofragmentcycles"]
+
+[[ability]]
+# getVisitor, undefinedVarMessage
+id = "graphql.validator.rules.noundefinedvariables"
+upstream = "GraphQL\\Validator\\Rules\\NoUndefinedVariables"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-noundefinedvariables"]
+
+[[ability]]
+# getVisitor, unusedFragMessage
+id = "graphql.validator.rules.nounusedfragments"
+upstream = "GraphQL\\Validator\\Rules\\NoUnusedFragments"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-nounusedfragments"]
+
+[[ability]]
+# getVisitor, unusedVariableMessage
+id = "graphql.validator.rules.nounusedvariables"
+upstream = "GraphQL\\Validator\\Rules\\NoUnusedVariables"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-nounusedvariables"]
+
+[[ability]]
+# getVisitor, oneOfInputObjectExpectedExactlyOneFieldMessage, oneOfInputObjectFieldValueMustNotBeNullMessage
+id = "graphql.validator.rules.oneofinputobjectsrule"
+upstream = "GraphQL\\Validator\\Rules\\OneOfInputObjectsRule"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-oneofinputobjectsrule"]
+
+[[ability]]
+# getVisitor, fieldsConflictMessage, reasonMessage
+id = "graphql.validator.rules.overlappingfieldscanbemerged"
+upstream = "GraphQL\\Validator\\Rules\\OverlappingFieldsCanBeMerged"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-overlappingfieldscanbemerged"]
+
+[[ability]]
+# getVisitor, typeIncompatibleAnonSpreadMessage, typeIncompatibleSpreadMessage
+id = "graphql.validator.rules.possiblefragmentspreads"
+upstream = "GraphQL\\Validator\\Rules\\PossibleFragmentSpreads"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-possiblefragmentspreads"]
+
+[[ability]]
+# getSDLVisitor
+id = "graphql.validator.rules.possibletypeextensions"
+upstream = "GraphQL\\Validator\\Rules\\PossibleTypeExtensions"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_possibletypeextensions"]
+
+[[ability]]
+# getVisitor, missingFieldArgMessage
+id = "graphql.validator.rules.providedrequiredarguments"
+upstream = "GraphQL\\Validator\\Rules\\ProvidedRequiredArguments"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-providedrequiredarguments"]
+
+[[ability]]
+# missingDirectiveArgMessage, getSDLVisitor, getVisitor, getASTVisitor
+id = "graphql.validator.rules.providedrequiredargumentsondirectives"
+upstream = "GraphQL\\Validator\\Rules\\ProvidedRequiredArgumentsOnDirectives"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_providedrequiredargumentsondirectives"]
+
+[[ability]]
+# __construct, getVisitor, getRawVariableValues, setRawVariableValues, setMaxCoercionErrors, getMaxQueryComplexity, getQueryComplexity, setQueryComplexity, setMaxQueryComplexity, maxQueryComplexityErrorMessage
+id = "graphql.validator.rules.querycomplexity"
+upstream = "GraphQL\\Validator\\Rules\\QueryComplexity"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_options"]
+
+[[ability]]
+# __construct, getVisitor, getMaxQueryDepth, setMaxQueryDepth, maxQueryDepthErrorMessage
+id = "graphql.validator.rules.querydepth"
+upstream = "GraphQL\\Validator\\Rules\\QueryDepth"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::optional_rules"]
+
+[[ability]]
+id = "graphql.validator.rules.querysecurityrule"
+upstream = "GraphQL\\Validator\\Rules\\QuerySecurityRule"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+
+[[ability]]
+# getVisitor, noSubselectionAllowedMessage, requiredSubselectionMessage
+id = "graphql.validator.rules.scalarleafs"
+upstream = "GraphQL\\Validator\\Rules\\ScalarLeafs"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-scalarleafs"]
+
+[[ability]]
+# getVisitor, multipleFieldsInOperation, introspectionFieldInOperation, skipIncludeInOperation
+id = "graphql.validator.rules.singlefieldsubscription"
+upstream = "GraphQL\\Validator\\Rules\\SingleFieldSubscription"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::subscription_rule"]
+
+[[ability]]
+# getSDLVisitor
+id = "graphql.validator.rules.uniqueargumentdefinitionnames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueArgumentDefinitionNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniqueargumentdefinitionnames"]
+
+[[ability]]
+# getSDLVisitor, getVisitor, getASTVisitor, duplicateArgMessage
+id = "graphql.validator.rules.uniqueargumentnames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueArgumentNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniqueargumentnames"]
+
+[[ability]]
+# getSDLVisitor
+id = "graphql.validator.rules.uniquedirectivenames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueDirectiveNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniquedirectivenames"]
+
+[[ability]]
+# getVisitor, getSDLVisitor, getASTVisitor, duplicateDirectiveMessage
+id = "graphql.validator.rules.uniquedirectivesperlocation"
+upstream = "GraphQL\\Validator\\Rules\\UniqueDirectivesPerLocation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniquedirectivesperlocation"]
+
+[[ability]]
+# getSDLVisitor
+id = "graphql.validator.rules.uniqueenumvaluenames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueEnumValueNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniqueenumvaluenames"]
+
+[[ability]]
+# getSDLVisitor
+id = "graphql.validator.rules.uniquefielddefinitionnames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueFieldDefinitionNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniquefielddefinitionnames"]
+
+[[ability]]
+# getVisitor, duplicateFragmentNameMessage
+id = "graphql.validator.rules.uniquefragmentnames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueFragmentNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniquefragmentnames"]
+
+[[ability]]
+# getVisitor, getSDLVisitor, getASTVisitor, duplicateInputFieldMessage
+id = "graphql.validator.rules.uniqueinputfieldnames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueInputFieldNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniqueinputfieldnames"]
+
+[[ability]]
+# getVisitor, duplicateOperationNameMessage
+id = "graphql.validator.rules.uniqueoperationnames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueOperationNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniqueoperationnames"]
+
+[[ability]]
+# getSDLVisitor
+id = "graphql.validator.rules.uniqueoperationtypes"
+upstream = "GraphQL\\Validator\\Rules\\UniqueOperationTypes"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniqueoperationtypes"]
+
+[[ability]]
+# getSDLVisitor
+id = "graphql.validator.rules.uniquetypenames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueTypeNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniquetypenames"]
+
+[[ability]]
+# getVisitor, duplicateVariableMessage
+id = "graphql.validator.rules.uniquevariablenames"
+upstream = "GraphQL\\Validator\\Rules\\UniqueVariableNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniquevariablenames"]
+
+[[ability]]
+# getName, getVisitor, getSDLVisitor
+id = "graphql.validator.rules.validationrule"
+upstream = "GraphQL\\Validator\\Rules\\ValidationRule"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+
+[[ability]]
+# getVisitor
+id = "graphql.validator.rules.valuesofcorrecttype"
+upstream = "GraphQL\\Validator\\Rules\\ValuesOfCorrectType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-valuesofcorrecttype"]
+
+[[ability]]
+# getVisitor, nonInputTypeOnVarMessage
+id = "graphql.validator.rules.variablesareinputtypes"
+upstream = "GraphQL\\Validator\\Rules\\VariablesAreInputTypes"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-variablesareinputtypes"]
+
+[[ability]]
+# getVisitor, badVarPosMessage
+id = "graphql.validator.rules.variablesinallowedposition"
+upstream = "GraphQL\\Validator\\Rules\\VariablesInAllowedPosition"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-variablesinallowedposition"]
+
+[[ability]]
+# __construct, reportError, getErrors, getDocument, getSchema
+id = "graphql.validator.sdlvalidationcontext"
+upstream = "GraphQL\\Validator\\SDLValidationContext"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+
+[[ability]]
+id = "graphql.validator.validationaborted"
+upstream = "GraphQL\\Validator\\ValidationAborted"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+
+[[ability]]
+# reportError, getErrors, getDocument, getSchema
+id = "graphql.validator.validationcontext"
+upstream = "GraphQL\\Validator\\ValidationContext"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/validation.rs::upstream_document_rules"]
+
+[[ability]]
+id = "rebing.graphql.console.enummakecommand"
+upstream = "Rebing\\GraphQL\\Console\\EnumMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.executionmiddlewaremakecommand"
+upstream = "Rebing\\GraphQL\\Console\\ExecutionMiddlewareMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.fieldmakecommand"
+upstream = "Rebing\\GraphQL\\Console\\FieldMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.inputmakecommand"
+upstream = "Rebing\\GraphQL\\Console\\InputMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.interfacemakecommand"
+upstream = "Rebing\\GraphQL\\Console\\InterfaceMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.middlewaremakecommand"
+upstream = "Rebing\\GraphQL\\Console\\MiddlewareMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.mutationmakecommand"
+upstream = "Rebing\\GraphQL\\Console\\MutationMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.querymakecommand"
+upstream = "Rebing\\GraphQL\\Console\\QueryMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.scalarmakecommand"
+upstream = "Rebing\\GraphQL\\Console\\ScalarMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.schemaconfigmakecommand"
+upstream = "Rebing\\GraphQL\\Console\\SchemaConfigMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.typemakecommand"
+upstream = "Rebing\\GraphQL\\Console\\TypeMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+id = "rebing.graphql.console.unionmakecommand"
+upstream = "Rebing\\GraphQL\\Console\\UnionMakeCommand"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::commands"]
+
+[[ability]]
+# isClientSafe, getCategory
+id = "rebing.graphql.error.authorizationerror"
+upstream = "Rebing\\GraphQL\\Error\\AuthorizationError"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# persistedQueriesNotSupported, persistedQueriesNotFound, internalServerError, invalidHash, isClientSafe, getCategory
+id = "rebing.graphql.error.automaticpersistedquerieserror"
+upstream = "Rebing\\GraphQL\\Error\\AutomaticPersistedQueriesError"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport", "crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+# getCategory
+id = "rebing.graphql.error.provideserrorcategory"
+upstream = "Rebing\\GraphQL\\Error\\ProvidesErrorCategory"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard"]
+
+[[ability]]
+# __construct, getValidatorMessages, getValidator, isClientSafe, getCategory
+id = "rebing.graphql.error.validationerror"
+upstream = "Rebing\\GraphQL\\Error\\ValidationError"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+id = "rebing.graphql.exception.schemanotfound"
+upstream = "Rebing\\GraphQL\\Exception\\SchemaNotFound"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+id = "rebing.graphql.exception.typenotfound"
+upstream = "Rebing\\GraphQL\\Exception\\TypeNotFound"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# __construct, schema, query, queryAndReturnResult, execute, appendGlobalResolverMiddleware, prependGlobalResolverMiddleware, getPrependedGlobalResolverMiddlewares, getGlobalResolverMiddlewares, addTypes, addType, type, getType, objectType, addSchema, buildSchemaFromConfig, clearType, clearSchema, clearTypes, clearSchemas, getTypes, getSchemas, paginate, simplePaginate, cursorPaginate, wrapType, formatError, handleErrors, getNormalizedSchemasConfiguration, getNormalizedSchemaConfiguration, decorateExecutionResult, getConfigRepository
+id = "rebing.graphql.graphql"
+upstream = "Rebing\\GraphQL\\GraphQL"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# query
+id = "rebing.graphql.graphqlcontroller"
+upstream = "Rebing\\GraphQL\\GraphQLController"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::laravel_transport"]
+
+[[ability]]
+# boot, register, registerGraphQL, registerConsole
+id = "rebing.graphql.graphqlserviceprovider"
+upstream = "Rebing\\GraphQL\\GraphQLServiceProvider"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# applyEach
+id = "rebing.graphql.helpers"
+upstream = "Rebing\\GraphQL\\Helpers"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# __construct, get
+id = "rebing.graphql.support.aliasarguments.aliasarguments"
+upstream = "Rebing\\GraphQL\\Support\\AliasArguments\\AliasArguments"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# modify
+id = "rebing.graphql.support.aliasarguments.arraykeychange"
+upstream = "Rebing\\GraphQL\\Support\\AliasArguments\\ArrayKeyChange"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# toConfig
+id = "rebing.graphql.support.contracts.configconvertible"
+upstream = "Rebing\\GraphQL\\Support\\Contracts\\ConfigConvertible"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# supports, resolve
+id = "rebing.graphql.support.contracts.resolverparameterinjector"
+upstream = "Rebing\\GraphQL\\Support\\Contracts\\ResolverParameterInjector"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# toType
+id = "rebing.graphql.support.contracts.typeconvertible"
+upstream = "Rebing\\GraphQL\\Support\\Contracts\\TypeConvertible"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# __construct
+id = "rebing.graphql.support.cursorpaginationtype"
+upstream = "Rebing\\GraphQL\\Support\\CursorPaginationType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes"]
+
+[[ability]]
+# validate
+id = "rebing.graphql.support.documentvalidationgate"
+upstream = "Rebing\\GraphQL\\Support\\DocumentValidationGate"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# toType
+id = "rebing.graphql.support.enumtype"
+upstream = "Rebing\\GraphQL\\Support\\EnumType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+
+[[ability]]
+# handle, resolve
+id = "rebing.graphql.support.executionmiddleware.abstractexecutionmiddleware"
+upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\AbstractExecutionMiddleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+
+[[ability]]
+# __construct, handle
+id = "rebing.graphql.support.executionmiddleware.addauthusercontextvaluemiddleware"
+upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\AddAuthUserContextValueMiddleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/async.rs::route_context"]
+
+[[ability]]
+# __construct, handle
+id = "rebing.graphql.support.executionmiddleware.automaticpersistedqueriesmiddleware"
+upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\AutomaticPersistedQueriesMiddleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::server_options"]
+
+[[ability]]
+# __construct, handle
+id = "rebing.graphql.support.executionmiddleware.graphqlexecutionmiddleware"
+upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\GraphqlExecutionMiddleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+
+[[ability]]
+# handle
+id = "rebing.graphql.support.executionmiddleware.readonlyoperationmiddleware"
+upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\ReadOnlyOperationMiddleware"
+status = "diverged"
+reason = "GET always uses read-only operation selection, even if the application omits the optional PHP middleware."
+
+[[ability]]
+# __construct, handle
+id = "rebing.graphql.support.executionmiddleware.tracingexecutionmiddleware"
+upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\TracingExecutionMiddleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# handle
+id = "rebing.graphql.support.executionmiddleware.unusedvariablesmiddleware"
+upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\UnusedVariablesMiddleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::server_options"]
+
+[[ability]]
+# __construct, handle
+id = "rebing.graphql.support.executionmiddleware.validateoperationparamsmiddleware"
+upstream = "Rebing\\GraphQL\\Support\\ExecutionMiddleware\\ValidateOperationParamsMiddleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+
+[[ability]]
+id = "rebing.graphql.support.facades.graphql"
+upstream = "Rebing\\GraphQL\\Support\\Facades\\GraphQL"
+status = "diverged"
+reason = "Applications supply typed callbacks, native enum values, logging and request-local promises instead of PHP runtime objects."
+
+[[ability]]
+# registerParameterInjector, clearParameterInjectors, authorize, attributes, type, args, validationErrorMessages, validationAttributes, getRules, validateFieldArguments, getValidator, getAttributes, getAuthorizationMessage, toArray, __get, __set
+id = "rebing.graphql.support.field"
+upstream = "Rebing\\GraphQL\\Support\\Field"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# toType
+id = "rebing.graphql.support.inputtype"
+upstream = "Rebing\\GraphQL\\Support\\InputType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# getAttributes, toType
+id = "rebing.graphql.support.interfacetype"
+upstream = "Rebing\\GraphQL\\Support\\InterfaceType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+
+[[ability]]
+# handle, resolve
+id = "rebing.graphql.support.middleware"
+upstream = "Rebing\\GraphQL\\Support\\Middleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+
+[[ability]]
+# __construct, using, handle
+id = "rebing.graphql.support.middleware.csrfguard"
+upstream = "Rebing\\GraphQL\\Support\\Middleware\\CsrfGuard"
+status = "diverged"
+reason = "The guard implements the default decision tree. Supply framework middleware for custom switches."
+
+[[ability]]
+id = "rebing.graphql.support.mutation"
+upstream = "Rebing\\GraphQL\\Support\\Mutation"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# __construct, getOriginalInput, isReadOnly, getParsedQuery, setParsedQuery
+id = "rebing.graphql.support.operationparams"
+upstream = "Rebing\\GraphQL\\Support\\OperationParams"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::input_values"]
+
+[[ability]]
+# __construct
+id = "rebing.graphql.support.paginationtype"
+upstream = "Rebing\\GraphQL\\Support\\PaginationType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes"]
+
+[[ability]]
+# fire, validate
+id = "rebing.graphql.support.privacy"
+upstream = "Rebing\\GraphQL\\Support\\Privacy"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+
+[[ability]]
+id = "rebing.graphql.support.query"
+upstream = "Rebing\\GraphQL\\Support\\Query"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# __construct, get
+id = "rebing.graphql.support.rules"
+upstream = "Rebing\\GraphQL\\Support\\Rules"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard", "crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# __construct, get
+id = "rebing.graphql.support.rulesinfields"
+upstream = "Rebing\\GraphQL\\Support\\RulesInFields"
+status = "diverged"
+reason = "Supply Laravel rules on the field. PHP rule-prefix inference from reflected input classes is unavailable."
+
+[[ability]]
+# apply
+id = "rebing.graphql.support.rulesprefixer"
+upstream = "Rebing\\GraphQL\\Support\\RulesPrefixer"
+status = "diverged"
+reason = "Supply Laravel rules on the field. PHP rule-prefix inference from reflected input classes is unavailable."
+
+[[ability]]
+# __construct
+id = "rebing.graphql.support.simplepaginationtype"
+upstream = "Rebing\\GraphQL\\Support\\SimplePaginationType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes"]
+
+[[ability]]
+# __construct
+id = "rebing.graphql.support.tracing.opentelemetrycontext"
+upstream = "Rebing\\GraphQL\\Support\\Tracing\\OpenTelemetryContext"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# __construct, startOperation, endOperation, startFieldResolve, endFieldResolve
+id = "rebing.graphql.support.tracing.opentelemetrytracingdriver"
+upstream = "Rebing\\GraphQL\\Support\\Tracing\\OpenTelemetryTracingDriver"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# startOperation, endOperation, startFieldResolve, endFieldResolve
+id = "rebing.graphql.support.tracing.tracingdriver"
+upstream = "Rebing\\GraphQL\\Support\\Tracing\\TracingDriver"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# __construct, resolveConfig, driverFor, fieldTracingEnabledFor, hasAnyTracing, hasAnyFieldTracing
+id = "rebing.graphql.support.tracing.tracingmanager"
+upstream = "Rebing\\GraphQL\\Support\\Tracing\\TracingManager"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# __construct
+id = "rebing.graphql.support.tracing.tracingoperationscope"
+upstream = "Rebing\\GraphQL\\Support\\Tracing\\TracingOperationScope"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# handle
+id = "rebing.graphql.support.tracing.tracingresolvermiddleware"
+upstream = "Rebing\\GraphQL\\Support\\Tracing\\TracingResolverMiddleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# attributes, fields, interfaces, getFields, getAttributes, toArray, toType, __get, __set
+id = "rebing.graphql.support.type"
+upstream = "Rebing\\GraphQL\\Support\\Type"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/provider.rs::provider"]
+
+[[ability]]
+# types, getAttributes, toType
+id = "rebing.graphql.support.uniontype"
+upstream = "Rebing\\GraphQL\\Support\\UnionType"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/callbacks.rs::field_policies"]
+
+[[ability]]
+# __construct, serialize, parseValue, parseLiteral, toType
+id = "rebing.graphql.support.uploadtype"
+upstream = "Rebing\\GraphQL\\Support\\UploadType"
 status = "diverged"
 reason = "Laravel binds a single file to a top-level variable on a dedicated route."

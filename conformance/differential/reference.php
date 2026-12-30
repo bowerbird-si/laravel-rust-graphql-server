@@ -17,6 +17,12 @@ while ($line = fgets(STDIN)) {
         'delayed' => static fn () => new Deferred(static fn () => 'later'),
         'fail' => static fn () => throw new RuntimeException('private'),
     ];
+    if (isset($case['row'])) {
+        $type = $schema->getType($case['row']);
+        $type->getField('guarded')->resolveFn = static fn ($row) => $row['allowed'] ? $row['value'] : null;
+        $type->getField('deferred')->resolveFn = static fn ($row) => new Deferred(static fn () => $row['value']);
+        $type->getField('echo')->resolveFn = static fn ($row, $args) => $args['n'];
+    }
     $result = GraphQL::executeQuery($schema, $case['query'], $root, null, $case['variables']);
     $meta = GraphQL::executeQuery($schema, $case['intro']);
     echo json_encode([$result->toArray(), SchemaPrinter::doPrint($schema), $meta->toArray()],

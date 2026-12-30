@@ -86,3 +86,64 @@ Keep batching off unless your clients use it.
 Set `Bindings::tracing` to emit operation and configured resolver spans through the application tracing subscriber. Connect that subscriber to your OpenTelemetry exporter.
 Spans use schema and field names. They omit raw documents, variable values and
 resolver results. Use the [migration guide](migrating-from-php.md) for a complete route.
+
+## Schedule related fields
+
+The execution queue collects deferred work across ready branches, including rows
+in different lists. A resolver queues its key and returns a pending result. On the
+first read, load all queued keys together and reuse the result for that request.
+A mutation finishes each top-level field before starting the next one.
+
+## Configure a schema
+
+Use `headers` for constant response headers, `max_batch_size` for the batch ceiling,
+and `execution_budget` to set the per-operation work limit. Set a field's complexity
+callback to account for a requested page size as well as the child selection.
+Use the [security guide](security.md) when enabling GET, cookie authentication or
+persisted operations.
+
+## Query SQLite asynchronously
+
+Use `execute_async` from asynchronous code. The HTTP routes use it automatically.
+A synchronous resolver can still use `resolve`. Register async closures with
+`resolve_async`, `defer_async` or `policy_async`. Read the Laravel request from
+`field.context::<provider::RequestContext>()`. Install `provider::auth_user::<User>()`
+in the execution middleware to populate `context.user::<User>()`, or call
+`context.request.user::<User>().await` directly.
+
+The [SQLite test](../crates/laravel-rust-graphql-server/tests/async.rs) creates a
+table and exercises this resolver on both Tokio runtimes with the framework's
+`database-sqlite` feature enabled.
+
+```rust
+use laravel::db::Connection;
+use laravel_rust_graphql_server::{Builder, Schema, Error, columns};
+use serde_json::json;
+
+fn books(db: Connection) -> Result<Schema, String> {
+    Builder::default()
+        .sdl("type Query { books: [Book!]! } type Book { id: ID! title: String }")
+        .resolve_async("Query.books", move |field| {
+            let db = db.clone();
+            Box::pin(async move {
+                let selected = columns(&field, "id", &[("title", "book_title")]);
+                let query = db.table("books").select(selected.as_slice());
+                let private = |e: laravel::Error| Error::Internal(e.to_string());
+                if selected.len() == 1 {
+                    let ids = query.get::<i64>().await.map_err(private)?;
+                    Ok(json!(
+                        ids.into_iter().map(|id| json!({"id":id})).collect::<Vec<_>>()
+                    ))
+                } else {
+                    let rows = query.get::<(i64, String)>().await.map_err(private)?;
+                    Ok(json!(
+                        rows.into_iter()
+                            .map(|(id, title)| json!({"id":id,"title":title}))
+                            .collect::<Vec<_>>()
+                    ))
+                }
+            })
+        })
+        .build()
+}
+```

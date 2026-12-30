@@ -27,3 +27,17 @@ nulls, exceptions, deferred fields and invalid syntax and arguments.
 It does not generate arbitrary graphs, custom scalar implementations,
 arbitrary execution schedules, every validation rule, HTTP or application
 middleware. The validation corpus and transport tests are separate.
+
+For the second corpus, replace the generator command with
+`python3 conformance/differential/generate.py 20000 callbacks`. Seeds 30000 through
+49999 vary list shape, output types, fragments, directives, aliases, nullable
+values and the order of ordinary, private and deferred fields. PHP implements
+the privacy decision inside the field closure. Run
+`php conformance/differential/deferred.php` for the separate nested-list example.
+The first array contains the number of rows in each flush. The native
+`nested_lists` and `TestNestedLists` tests check the same single flush of three rows.
+
+Regenerate the class inventory and both parity matrices from the Rust checkout
+with `python3 conformance/parity.py ../laravel-go-graphql-server`. The inventory
+reads declared public methods from both locked PHP source trees. Review changes
+in `conformance/classes.tsv` whenever a declaration is added or removed.

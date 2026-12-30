@@ -83,5 +83,35 @@ type Mutation {{ echo(filter: {inp}!): {arg} }}"""
     return dict(schema=sdl, query=query, root=root, variables=variables, intro=intro, group=mode)
 
 
+def callbacks(seed):
+    rand = random.Random(seed)
+    choose = rand.choice
+    kind = choose(["Int", "String", "ID", "Boolean"])
+    value = {"Int": seed, "ID": str(seed), "Boolean": bool(seed % 2), "String": f"entry {seed}"}[kind]
+    name = f"Row{seed}"
+    nullable = choose(["", "!"])
+    nested = choose([True, False])
+    rows = f"[[{name}!]]" if nested else f"[{name}{nullable}]"
+    sdl = f"""type Query {{ rows: {rows} access: Boolean }}
+type {name} {{ id: ID! guarded: {kind} deferred: {kind} echo(n:Int!={seed}): Int }}
+input Options {{ count: Int! = 1 }}
+"""
+    objects = [dict(id=str(j), value=choose([value, None]), allowed=choose([True, False]))
+               for j in range(rand.randint(1, 5))]
+    keys = ["id", "guarded", "deferred @include(if:$show)", "echo(n:$n)"]
+    rand.shuffle(keys)
+    fields = " ".join(keys)
+    frag = ""
+    if rand.randrange(2):
+        frag = f"fragment F on {name} {{ {fields} }}"
+        fields = "...F"
+    variables = {"show": choose([True, False]), "n": choose([None, 0, seed])}
+    alias = choose(["rows", "list", "items"])
+    query = f"query($show:Boolean!, $n:Int){{ {alias}:rows {{ {fields} }} }} {frag}"
+    return dict(schema=sdl, query=query, root={"rows": [objects, objects] if nested else objects},
+                variables=variables, intro=intro, row=name)
+
+
 for index in range(int(sys.argv[1]) if len(sys.argv) > 1 else 20000):
-    print(json.dumps(case(index), ensure_ascii=False, separators=(",", ":")))
+    sample = callbacks(index + 30000) if "callbacks" in sys.argv else case(index)
+    print(json.dumps(sample, ensure_ascii=False, separators=(",", ":")))

@@ -10,3 +10,4 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 - Code-first and SDL schemas, field resolvers, request validation and Laravel routes.
 - HTTP queries, mutation execution, optional batches and persisted documents.
+- Async field resolvers, request context, field policies and deferred loading across list rows.
