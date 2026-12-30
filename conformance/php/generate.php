@@ -1,11 +1,15 @@
 <?php
 
 // Runs every case in ../cases through rebing/graphql-laravel and writes ../fixtures/<group>.json with a
-// provenance header. Replace the dispatch with the package's calls.
+// provenance header. Compare decoded responses, including omitted keys.
 
 declare(strict_types=1);
 
 require __DIR__ . '/vendor/autoload.php';
+
+Illuminate\Support\Facades\Config::swap(new class {
+    public function get(string $key): bool { return false; }
+});
 
 $casesDir = dirname(__DIR__) . '/cases';
 $outDir = dirname(__DIR__) . '/fixtures';
@@ -22,8 +26,9 @@ foreach (glob($casesDir . '/*.json') ?: [] as $file) {
     $group = basename($file, '.json');
     $cases = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
     $out = [];
-    foreach ($cases['cases'] as $case) {
-        $out[] = ['id' => $case['id'], 'out' => dispatch($case)];
+    $original = json_decode((string) file_get_contents($file), false, flags: JSON_THROW_ON_ERROR);
+    foreach ($cases['cases'] as $i => $case) {
+        $out[] = ['id' => $case['id'], 'out' => dispatch($case, $original->cases[$i])];
     }
     $fixture = [
         'generated_by' => [
@@ -38,9 +43,20 @@ foreach (glob($casesDir . '/*.json') ?: [] as $file) {
 }
 
 /** @param array<string, mixed> $case */
-function dispatch(array $case): mixed
+function dispatch(array $case, object $original): mixed
 {
-    return match ($case['fn']) {
-        default => throw new InvalidArgumentException("unknown fn {$case['fn']}"),
-    };
+    $schema = GraphQL\Utils\BuildSchema::build($case['schema']);
+    $root = $case['root'] ?? [];
+    if ($case['id'] === 'authorization') {
+        $root['restricted'] = static function (): never {
+            throw new Rebing\GraphQL\Error\AuthorizationError('Unauthorized');
+        };
+    }
+    $result = GraphQL\GraphQL::executeQuery(
+        $schema, $case['query'], $root, null,
+        $case['variables'] ?? [], $case['operationName'] ?? null
+    );
+    $result->setErrorFormatter([Rebing\GraphQL\GraphQL::class, 'formatError']);
+    $response = $result->toArray();
+    return ['request' => $original, 'response' => $response];
 }

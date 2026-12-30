@@ -5,7 +5,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "rebing/graphql-laravel": "10.3.0"
+        "rebing/graphql-laravel": "10.3.0",
+        "webonyx/graphql-php": "15.54.6"
     },
     "config": {
         "sort-packages": true

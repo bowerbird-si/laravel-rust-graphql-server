@@ -1,0 +1,1399 @@
+{
+    "generated_by": {
+        "generator": "conformance/php/generate.php",
+        "php": "8.5.12",
+        "packages": {
+            "carbonphp/carbon-doctrine-types": "3.2.1",
+            "doctrine/inflector": "2.1.1",
+            "fruitcake/php-cors": "v1.4.0",
+            "guzzlehttp/guzzle": "8.9.1",
+            "guzzlehttp/promises": "3.3.0",
+            "guzzlehttp/psr7": "3.8.0",
+            "guzzlehttp/uri-template": "v2.0.1",
+            "illuminate/collections": "v13.50.0",
+            "illuminate/conditionable": "v13.50.0",
+            "illuminate/contracts": "v13.50.0",
+            "illuminate/filesystem": "v13.50.0",
+            "illuminate/http": "v13.50.0",
+            "illuminate/macroable": "v13.50.0",
+            "illuminate/reflection": "v13.50.0",
+            "illuminate/session": "v13.50.0",
+            "illuminate/support": "v13.50.0",
+            "laragraph/utils": "v2.3.2",
+            "nesbot/carbon": "3.17.0",
+            "psr/clock": "1.0.0",
+            "psr/container": "2.0.2",
+            "psr/event-dispatcher": "1.0.0",
+            "psr/http-client": "1.0.3",
+            "psr/http-factory": "1.1.0",
+            "psr/http-message": "2.0",
+            "psr/log": "3.0.2",
+            "psr/simple-cache": "3.0.0",
+            "rebing/graphql-laravel": "10.3.0",
+            "symfony/clock": "v8.2.0",
+            "symfony/deprecation-contracts": "v3.8.1",
+            "symfony/error-handler": "v8.2.2",
+            "symfony/event-dispatcher": "v8.2.1",
+            "symfony/event-dispatcher-contracts": "v3.8.1",
+            "symfony/finder": "v8.2.2",
+            "symfony/http-foundation": "v8.2.2",
+            "symfony/http-kernel": "v8.2.2",
+            "symfony/mime": "v8.2.2",
+            "symfony/polyfill-ctype": "v1.37.0",
+            "symfony/polyfill-deepclone": "v1.44.1",
+            "symfony/polyfill-intl-idn": "v1.43.0",
+            "symfony/polyfill-intl-normalizer": "v1.43.0",
+            "symfony/polyfill-mbstring": "v1.44.1",
+            "symfony/polyfill-php80": "v1.43.0",
+            "symfony/polyfill-php82": "v1.43.0",
+            "symfony/polyfill-php84": "v1.43.0",
+            "symfony/polyfill-php85": "v1.44.0",
+            "symfony/polyfill-php86": "v1.44.1",
+            "symfony/polyfill-time": "v1.42.0",
+            "symfony/translation": "v8.2.2",
+            "symfony/translation-contracts": "v3.8.1",
+            "symfony/var-dumper": "v8.2.1",
+            "thecodingmachine/safe": "v3.5.0",
+            "voku/portable-ascii": "2.1.2",
+            "webonyx/graphql-php": "v15.54.6"
+        }
+    },
+    "group": "graphql",
+    "cases": [
+        {
+            "id": "read",
+            "out": {
+                "request": {
+                    "id": "read",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "{book { title }}",
+                    "root": {
+                        "book": {
+                            "title": "茶",
+                            "price": 5
+                        },
+                        "books": [
+                            {
+                                "title": "First"
+                            },
+                            {
+                                "title": "Last"
+                            }
+                        ],
+                        "save": true
+                    }
+                },
+                "response": {
+                    "data": {
+                        "book": {
+                            "title": "茶"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "write",
+            "out": {
+                "request": {
+                    "id": "write",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "mutation { save }",
+                    "root": {
+                        "book": {
+                            "title": "茶",
+                            "price": 5
+                        },
+                        "books": [
+                            {
+                                "title": "First"
+                            },
+                            {
+                                "title": "Last"
+                            }
+                        ],
+                        "save": true
+                    }
+                },
+                "response": {
+                    "data": {
+                        "save": true
+                    }
+                }
+            }
+        },
+        {
+            "id": "fragment",
+            "out": {
+                "request": {
+                    "id": "fragment",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "query Q($show: Boolean!) { b:book { ...Title price @include(if:$show) } } fragment Title on Book { title }",
+                    "root": {
+                        "book": {
+                            "title": "茶",
+                            "price": 5
+                        },
+                        "books": [
+                            {
+                                "title": "First"
+                            },
+                            {
+                                "title": "Last"
+                            }
+                        ],
+                        "save": true
+                    },
+                    "variables": {
+                        "show": false
+                    }
+                },
+                "response": {
+                    "data": {
+                        "b": {
+                            "title": "茶"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "list",
+            "out": {
+                "request": {
+                    "id": "list",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "{books {title __typename}}",
+                    "root": {
+                        "book": {
+                            "title": "茶",
+                            "price": 5
+                        },
+                        "books": [
+                            {
+                                "title": "First"
+                            },
+                            {
+                                "title": "Last"
+                            }
+                        ],
+                        "save": true
+                    }
+                },
+                "response": {
+                    "data": {
+                        "books": [
+                            {
+                                "title": "First",
+                                "__typename": "Book"
+                            },
+                            {
+                                "title": "Last",
+                                "__typename": "Book"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "nullable",
+            "out": {
+                "request": {
+                    "id": "nullable",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "{book{title}}",
+                    "root": {}
+                },
+                "response": {
+                    "data": {
+                        "book": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "required",
+            "out": {
+                "request": {
+                    "id": "required",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "{book{title}}",
+                    "root": {
+                        "book": {}
+                    }
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Internal server error",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 7
+                                }
+                            ],
+                            "path": [
+                                "book",
+                                "title"
+                            ]
+                        }
+                    ],
+                    "data": {
+                        "book": null
+                    }
+                }
+            }
+        },
+        {
+            "id": "unknown",
+            "out": {
+                "request": {
+                    "id": "unknown",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "{book{zzzzzzzzzz}}",
+                    "root": {
+                        "book": {
+                            "title": "茶",
+                            "price": 5
+                        },
+                        "books": [
+                            {
+                                "title": "First"
+                            },
+                            {
+                                "title": "Last"
+                            }
+                        ],
+                        "save": true
+                    }
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Cannot query field \"zzzzzzzzzz\" on type \"Book\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 7
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "comment",
+            "out": {
+                "request": {
+                    "id": "comment",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "{ # read\n book(id:\"\"\"one\"\"\"){title}}",
+                    "root": {
+                        "book": {
+                            "title": "茶",
+                            "price": 5
+                        },
+                        "books": [
+                            {
+                                "title": "First"
+                            },
+                            {
+                                "title": "Last"
+                            }
+                        ],
+                        "save": true
+                    }
+                },
+                "response": {
+                    "data": {
+                        "book": {
+                            "title": "茶"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "type",
+            "out": {
+                "request": {
+                    "id": "type",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "{__type(name:\"Book\"){name kind}}",
+                    "root": {
+                        "book": {
+                            "title": "茶",
+                            "price": 5
+                        },
+                        "books": [
+                            {
+                                "title": "First"
+                            },
+                            {
+                                "title": "Last"
+                            }
+                        ],
+                        "save": true
+                    }
+                },
+                "response": {
+                    "data": {
+                        "__type": {
+                            "name": "Book",
+                            "kind": "OBJECT"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": "choice",
+            "out": {
+                "request": {
+                    "id": "choice",
+                    "schema": "type Query { book(id: ID = \"1\"): Book books: [Book!]! } type Book { title: String! price: Int } type Mutation { save: Boolean! }",
+                    "query": "query A {book{title}} query B {books{title}}",
+                    "root": {
+                        "book": {
+                            "title": "茶",
+                            "price": 5
+                        },
+                        "books": [
+                            {
+                                "title": "First"
+                            },
+                            {
+                                "title": "Last"
+                            }
+                        ],
+                        "save": true
+                    },
+                    "operationName": "B"
+                },
+                "response": {
+                    "data": {
+                        "books": [
+                            {
+                                "title": "First"
+                            },
+                            {
+                                "title": "Last"
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": "validate-executabledefinitions",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "type A { z:Int }",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-executabledefinitions"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "The \"A\" definition is not executable.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 1
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-uniqueoperationnames",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "query X{x} query X{x}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-uniqueoperationnames"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "There can be only one operation named \"X\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 7
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 18
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-loneanonymousoperation",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{x} query X{x}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-loneanonymousoperation"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "This anonymous operation must be the only defined operation.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 1
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-knowntypenames",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "query($v:Missing){x}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-knowntypenames"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Unknown type \"Missing\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 10
+                                }
+                            ]
+                        },
+                        {
+                            "message": "Variable \"$v\" is never used.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 7
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-fragmentsoncompositetypes",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{... on Int { x }}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-fragmentsoncompositetypes"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Fragment cannot condition on non composite type \"Int\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 9
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-variablesareinputtypes",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "query($v:Book){x}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-variablesareinputtypes"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Variable \"$v\" cannot be non-input type \"Book\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 10
+                                }
+                            ]
+                        },
+                        {
+                            "message": "Variable \"$v\" is never used.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 7
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-scalarleafs",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{x {x}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-scalarleafs"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Field \"x\" of type \"Int\" must not have a sub selection.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 4
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-fieldsoncorrecttype",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{zzzzzzzzzz}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-fieldsoncorrecttype"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Cannot query field \"zzzzzzzzzz\" on type \"Query\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 2
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-uniquefragmentnames",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{...F} fragment F on Query{x} fragment F on Query{x}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-uniquefragmentnames"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "There can be only one fragment named \"F\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 17
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 40
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-knownfragmentnames",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{...F}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-knownfragmentnames"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Unknown fragment \"F\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 5
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-nounusedfragments",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{x} fragment F on Query{x}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-nounusedfragments"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Fragment \"F\" is never used.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 5
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-possiblefragmentspreads",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{... on Book {price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-possiblefragmentspreads"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Fragment cannot be spread here as objects of type \"Query\" can never be of type \"Book\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 2
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-nofragmentcycles",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{...F} fragment F on Query{...F}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-nofragmentcycles"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Cannot spread fragment \"F\" within itself.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 28
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-uniquevariablenames",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "query T($x:Int,$x:Int){book(id:$x){price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-uniquevariablenames"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "There can be only one variable named \"x\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 10
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 17
+                                }
+                            ]
+                        },
+                        {
+                            "message": "Variable \"$x\" of type \"Int\" used in position expecting type \"Int!\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 16
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 32
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-noundefinedvariables",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{book(id:$x){price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-noundefinedvariables"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Variable \"$x\" is not defined.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 10
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 1
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-nounusedvariables",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "query T($x:Int){x}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-nounusedvariables"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Variable \"$x\" is never used in operation \"T\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 9
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-knowndirectives",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{x @bad}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-knowndirectives"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Unknown directive \"@bad\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 4
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-uniquedirectivesperlocation",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{x @skip(if:true) @skip(if:true)}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-uniquedirectivesperlocation"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "The directive \"skip\" can only be used once at this location.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 4
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 19
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-knownargumentnames",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{book(id:1,z:2){price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-knownargumentnames"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Unknown argument \"z\" on field \"book\" of type \"Query\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 12
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-uniqueargumentnames",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{book(id:1,id:2){price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-uniqueargumentnames"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "There can be only one argument named \"id\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 7
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 12
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-valuesofcorrecttype",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{book(id:false){price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-valuesofcorrecttype"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Int cannot represent non-integer value: false",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 10
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-providedrequiredarguments",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{book{price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-providedrequiredarguments"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Field \"book\" argument \"id\" of type \"Int!\" is required but not provided.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 2
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-variablesinallowedposition",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "query T($x:String){book(id:$x){price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-variablesinallowedposition"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Variable \"$x\" of type \"String\" used in position expecting type \"Int!\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 9
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 28
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-overlappingfieldscanbemerged",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{x x:book(id:1){price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-overlappingfieldscanbemerged"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Fields \"x\" conflict because x and book are different fields. Use different aliases on the fields to fetch both if this was intentional.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 2
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 4
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-uniqueinputfieldnames",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{book(id:{a:1 a:2}){price}}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-uniqueinputfieldnames"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Int cannot represent non-integer value: { a: 1, a: 2 }",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 10
+                                }
+                            ]
+                        },
+                        {
+                            "message": "There can be only one input field named \"a\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 11
+                                },
+                                {
+                                    "line": 1,
+                                    "column": 15
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "validate-oneofinputobjectsrule",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int } extend type Query { choice(v:Data):Int }",
+                    "query": "{choice(v:{a:1 b:2})}",
+                    "root": {},
+                    "variables": {},
+                    "id": "validate-oneofinputobjectsrule"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "OneOf input object 'Data' must specify exactly one field, but 2 fields were provided.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 11
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-0",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-0"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Expected Name, found <EOF>",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 2
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-1",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{ x",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-1"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Expected Name, found <EOF>",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 4
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-2",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{ }",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-2"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Expected Name, found }",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 3
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-3",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{ x( }",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-3"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Expected Name, found }",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 6
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-4",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{ x: }",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-4"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Expected Name, found }",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 6
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-5",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{ x(a:\"bad) }",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-5"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Unterminated string.",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 14
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-6",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "query { ... }",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-6"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Expected {, found }",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 13
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-7",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "?",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-7"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Cannot parse the unexpected character \"?\".",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 1
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-8",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{ x(a:01) }",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-8"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Invalid number, unexpected digit after 0: \"1\"",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 8
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "syntax-9",
+            "out": {
+                "request": {
+                    "schema": "type Query { book(id:Int!):Book x:Int } type Book { price:Int } input Data @oneOf { a:Int b:Int }",
+                    "query": "{x(a:$)}",
+                    "root": {},
+                    "variables": {},
+                    "id": "syntax-9"
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Syntax Error: Expected Name, found )",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 7
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "id": "authorization",
+            "out": {
+                "request": {
+                    "id": "authorization",
+                    "schema": "type Query { restricted: String }",
+                    "query": "{ restricted }",
+                    "root": {}
+                },
+                "response": {
+                    "errors": [
+                        {
+                            "message": "Unauthorized",
+                            "locations": [
+                                {
+                                    "line": 1,
+                                    "column": 3
+                                }
+                            ],
+                            "path": [
+                                "restricted"
+                            ],
+                            "extensions": {
+                                "category": "authorization"
+                            }
+                        }
+                    ],
+                    "data": {
+                        "restricted": null
+                    }
+                }
+            }
+        }
+    ]
+}
