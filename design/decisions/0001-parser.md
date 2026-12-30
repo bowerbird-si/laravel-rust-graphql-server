@@ -1,5 +1,7 @@
 # Use a parser with a typed document and separate validation
 
+Superseded by [decision 0002](0002-engine.md).
+
 The PHP reference is webonyx/graphql-php 15.54.6 (MIT, 870d7bc33ddcf11f1bd91d1a45a5548fa5f2b86b).
 We need source positions, SDL and executable documents before invoking application code.
 
