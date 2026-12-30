@@ -8,4 +8,5 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
-- The package scaffold.
+- Code-first and SDL schemas, field resolvers, request validation and Laravel routes.
+- HTTP queries, mutation execution, optional batches and persisted documents.

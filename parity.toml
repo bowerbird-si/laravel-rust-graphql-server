@@ -11,10 +11,11 @@ url = "https://github.com/rebing/graphql-laravel"
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
+"webonyx/graphql-php" = "v15.54.6"
 "rebing/graphql-laravel" = "10.3.0"
 
 [regenerate]
@@ -23,19 +24,509 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 47
 source = "self"
 
 [parity]
-level = "partial"
+level = "core"
 verified = 2026-12-30
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of rebing/graphql-laravel"
-status = "planned"
+id = "language"
+upstream = "Lexer and Parser: documents, comments, strings and block strings"
+status = "covered"
+tests = ["conformance/cases/graphql.json#comment"]
 core = true
+
+[[ability]]
+id = "schema"
+upstream = "BuildSchema, SchemaPrinter and programmatic type definitions"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+core = true
+
+[[ability]]
+id = "execution"
+upstream = "GraphQL::executeQuery, operation name and root resolver"
+status = "covered"
+tests = ["conformance/cases/graphql.json#read"]
+core = true
+
+[[ability]]
+id = "mutation"
+upstream = "Serial mutation selection sets"
+status = "covered"
+tests = ["conformance/cases/graphql.json#write"]
+core = true
+
+[[ability]]
+id = "variables"
+upstream = "Variable defaults, coercion and input objects"
+status = "covered"
+tests = ["conformance/cases/graphql.json#fragment"]
+core = true
+
+[[ability]]
+id = "lists"
+upstream = "List completion and non-null propagation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#list"]
+
+[[ability]]
+id = "abstract"
+upstream = "Interfaces, unions and type resolution"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::resolution"]
+
+[[ability]]
+id = "scalar"
+upstream = "Enum and custom scalar serialization and input"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+
+[[ability]]
+id = "directives"
+upstream = "Include, skip and custom directives"
+status = "covered"
+tests = ["conformance/cases/graphql.json#fragment"]
+
+[[ability]]
+id = "fragments"
+upstream = "Fragment conditions, expansion and field merging"
+status = "covered"
+tests = ["conformance/cases/graphql.json#fragment"]
+
+[[ability]]
+id = "introspection"
+upstream = "Schema, type and type name fields"
+status = "covered"
+tests = ["conformance/cases/graphql.json#type"]
+
+[[ability]]
+id = "errors"
+upstream = "ExecutionResult messages, locations, paths and extensions"
+status = "covered"
+tests = ["conformance/cases/graphql.json#required"]
+
+[[ability]]
+id = "batch-load"
+upstream = "Deferred loading of related records"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/deferred.rs::deferred"]
+
+[[ability]]
+id = "deferred"
+upstream = "Promise adapters and automatic scheduling of deferred resolvers"
+status = "planned"
+
+[[ability]]
+id = "http"
+upstream = "StandardServer GET, POST and operation parameters"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport"]
+
+[[ability]]
+id = "batch"
+upstream = "Batching disabled by default, maximum ten"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport"]
+
+[[ability]]
+id = "persisted"
+upstream = "Persisted query loader and automatic persisted queries"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::transport"]
+
+[[ability]]
+id = "routes"
+upstream = "GraphQLController and routes, default graphql prefix, POST"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes"]
+core = true
+
+[[ability]]
+id = "schemas"
+upstream = "Named schemas and default schema selection"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes"]
+
+[[ability]]
+id = "rules"
+upstream = "Argument and nested validation rules"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard"]
+
+[[ability]]
+id = "authorization"
+upstream = "Authorization and field privacy"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard"]
+
+[[ability]]
+id = "pagination"
+upstream = "Length, simple and cursor pagination types"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::routes"]
+
+[[ability]]
+id = "selection"
+upstream = "ResolveInfo and query builder field projections"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::selection"]
+
+[[ability]]
+id = "uploads"
+upstream = "Multipart operations and Upload scalar"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/src/lib.rs::upload_mapping"]
+
+[[ability]]
+id = "middleware"
+upstream = "Execution, context and resolver middleware"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::scalar_and_middleware"]
+
+[[ability]]
+id = "format"
+upstream = "GraphQL::formatError validation and authorization categories"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server/tests/adapter.rs::guard"]
+
+[[ability]]
+id = "tracing"
+upstream = "TracingManager and OpenTelemetry driver"
+status = "planned"
+
+[[ability]]
+id = "aliases"
+upstream = "AliasArguments and input field aliases"
+status = "planned"
+
+[[ability]]
+id = "security"
+upstream = "Depth 13, complexity 500 and introspection off in Laravel"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::policy"]
+
+[[ability]]
+id = "provider"
+upstream = "Service provider, facade and type registry"
+status = "planned"
+
+[[ability]]
+id = "validate-executabledefinitions"
+upstream = "ExecutableDefinitions"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-executabledefinitions"]
+
+[[ability]]
+id = "validate-uniqueoperationnames"
+upstream = "UniqueOperationNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniqueoperationnames"]
+
+[[ability]]
+id = "validate-loneanonymousoperation"
+upstream = "LoneAnonymousOperation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-loneanonymousoperation"]
+
+[[ability]]
+id = "validate-singlefieldsubscription"
+upstream = "SingleFieldSubscription"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::subscription_rule"]
+
+[[ability]]
+id = "validate-knowntypenames"
+upstream = "KnownTypeNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-knowntypenames"]
+
+[[ability]]
+id = "validate-fragmentsoncompositetypes"
+upstream = "FragmentsOnCompositeTypes"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-fragmentsoncompositetypes"]
+
+[[ability]]
+id = "validate-variablesareinputtypes"
+upstream = "VariablesAreInputTypes"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-variablesareinputtypes"]
+
+[[ability]]
+id = "validate-scalarleafs"
+upstream = "ScalarLeafs"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-scalarleafs"]
+
+[[ability]]
+id = "validate-fieldsoncorrecttype"
+upstream = "FieldsOnCorrectType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-fieldsoncorrecttype"]
+
+[[ability]]
+id = "validate-uniquefragmentnames"
+upstream = "UniqueFragmentNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniquefragmentnames"]
+
+[[ability]]
+id = "validate-knownfragmentnames"
+upstream = "KnownFragmentNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-knownfragmentnames"]
+
+[[ability]]
+id = "validate-nounusedfragments"
+upstream = "NoUnusedFragments"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-nounusedfragments"]
+
+[[ability]]
+id = "validate-possiblefragmentspreads"
+upstream = "PossibleFragmentSpreads"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-possiblefragmentspreads"]
+
+[[ability]]
+id = "validate-nofragmentcycles"
+upstream = "NoFragmentCycles"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-nofragmentcycles"]
+
+[[ability]]
+id = "validate-uniquevariablenames"
+upstream = "UniqueVariableNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniquevariablenames"]
+
+[[ability]]
+id = "validate-noundefinedvariables"
+upstream = "NoUndefinedVariables"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-noundefinedvariables"]
+
+[[ability]]
+id = "validate-nounusedvariables"
+upstream = "NoUnusedVariables"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-nounusedvariables"]
+
+[[ability]]
+id = "validate-knowndirectives"
+upstream = "KnownDirectives"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-knowndirectives"]
+
+[[ability]]
+id = "validate-uniquedirectivesperlocation"
+upstream = "UniqueDirectivesPerLocation"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniquedirectivesperlocation"]
+
+[[ability]]
+id = "validate-knownargumentnames"
+upstream = "KnownArgumentNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-knownargumentnames"]
+
+[[ability]]
+id = "validate-uniqueargumentnames"
+upstream = "UniqueArgumentNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniqueargumentnames"]
+
+[[ability]]
+id = "validate-valuesofcorrecttype"
+upstream = "ValuesOfCorrectType"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-valuesofcorrecttype"]
+
+[[ability]]
+id = "validate-providedrequiredarguments"
+upstream = "ProvidedRequiredArguments"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-providedrequiredarguments"]
+
+[[ability]]
+id = "validate-variablesinallowedposition"
+upstream = "VariablesInAllowedPosition"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-variablesinallowedposition"]
+
+[[ability]]
+id = "validate-overlappingfieldscanbemerged"
+upstream = "OverlappingFieldsCanBeMerged"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-overlappingfieldscanbemerged"]
+
+[[ability]]
+id = "validate-uniqueinputfieldnames"
+upstream = "UniqueInputFieldNames"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-uniqueinputfieldnames"]
+
+[[ability]]
+id = "validate-oneofinputobjectsrule"
+upstream = "OneOfInputObjectsRule"
+status = "covered"
+tests = ["conformance/cases/graphql.json#validate-oneofinputobjectsrule"]
+
+[[ability]]
+id = "validate-disableintrospection"
+upstream = "DisableIntrospection"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::policy"]
+
+[[ability]]
+id = "validate-querydepth"
+upstream = "QueryDepth"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::policy"]
+
+[[ability]]
+id = "validate-querycomplexity"
+upstream = "QueryComplexity"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/server.rs::depth_and_complexity"]
+
+[[ability]]
+id = "validate-loneschemadefinition"
+upstream = "LoneSchemaDefinition"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_loneschemadefinition"]
+
+[[ability]]
+id = "validate-uniqueoperationtypes"
+upstream = "UniqueOperationTypes"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniqueoperationtypes"]
+
+[[ability]]
+id = "validate-uniquetypenames"
+upstream = "UniqueTypeNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniquetypenames"]
+
+[[ability]]
+id = "validate-uniqueenumvaluenames"
+upstream = "UniqueEnumValueNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniqueenumvaluenames"]
+
+[[ability]]
+id = "validate-uniquefielddefinitionnames"
+upstream = "UniqueFieldDefinitionNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniquefielddefinitionnames"]
+
+[[ability]]
+id = "validate-uniqueargumentdefinitionnames"
+upstream = "UniqueArgumentDefinitionNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniqueargumentdefinitionnames"]
+
+[[ability]]
+id = "validate-uniquedirectivenames"
+upstream = "UniqueDirectiveNames"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_uniquedirectivenames"]
+
+[[ability]]
+id = "validate-possibletypeextensions"
+upstream = "PossibleTypeExtensions"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_possibletypeextensions"]
+
+[[ability]]
+id = "validate-knownargumentnamesondirectives"
+upstream = "KnownArgumentNamesOnDirectives"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_knownargumentnamesondirectives"]
+
+[[ability]]
+id = "validate-providedrequiredargumentsondirectives"
+upstream = "ProvidedRequiredArgumentsOnDirectives"
+status = "covered"
+tests = ["crates/laravel-rust-graphql-server-core/tests/sdl.rs::reject_providedrequiredargumentsondirectives"]
+
+[[ability]]
+id = "make-enum"
+upstream = "EnumMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-executionmiddleware"
+upstream = "ExecutionMiddlewareMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-field"
+upstream = "FieldMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-input"
+upstream = "InputMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-interface"
+upstream = "InterfaceMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-middleware"
+upstream = "MiddlewareMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-mutation"
+upstream = "MutationMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-query"
+upstream = "QueryMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-scalar"
+upstream = "ScalarMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-schemaconfig"
+upstream = "SchemaConfigMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-type"
+upstream = "TypeMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "make-union"
+upstream = "UnionMakeCommand"
+status = "planned"
+
+[[ability]]
+id = "validation-diagnostics"
+upstream = "Validation messages, suggestions and secondary errors"
+status = "diverged"
+reason = "Native validators can report a different number, order, wording and location of errors in invalid documents."
+
+[[ability]]
+id = "schema-format"
+upstream = "SchemaPrinter formatting"
+status = "diverged"
+reason = "The native SDL formatter chooses whitespace and the order of definitions."
+
+[[ability]]
+id = "subscription-merge"
+upstream = "SingleFieldSubscriptions with a repeated root response key"
+status = "diverged"
+reason = "Apollo can reject a root field selected both directly and through a fragment even when PHP merges the selections."

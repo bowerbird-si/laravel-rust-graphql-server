@@ -1,0 +1,63 @@
+# Cookbook
+
+Connect a resolver to a field, protect it with an authorization check and expose the schema through a named route.
+
+## Bind a field
+
+Use Builder::resolve with the key `Query.greeting`.
+The [quick start](getting-started.md) shows the schema and the response. A field without
+a resolver reads the matching key from its parent object. Aliases change the response key
+and leave the resolver name unchanged.
+
+## Check access before validation
+
+Call `authorize` first and pass your validation message map to `validate`.
+Authorization errors have category `authorization`. Validation errors include the field
+messages in `extensions.validation`. Use a private resolver error for database failures.
+
+## Add a second schema
+
+Call `route(router, "default", schema)` in your Laravel routes function. It registers POST at `/graphql`. For a second schema, use the name `catalog` and send the request to
+`/graphql/catalog`. Give each schema its own resolver registry and cache.
+
+## Read a page
+
+Declare the pagination types using `pagination`.
+Return `data`, `total`, `per_page`, `current_page`, `from`, `to`, `last_page` and
+`has_more_pages` from the resolver. Clamp page size before asking the database for rows.
+
+## Send a batch
+
+Enable `Server::batch` and POST a JSON array with up to ten requests.
+The response array follows the input order. Authorize every operation individually.
+
+## Choose database columns
+
+Use `columns` inside the resolver. Pass the primary key and a static mapping such as
+`&[("title", "book_title")]`. Pass the returned vector to the Laravel query builder's
+`select` method. The application chooses the database driver. Aliases and fragment
+names never become column names.
+
+## Accept one file
+
+Register `upload_route` on a separate POST path. Declare `scalar Upload` in the schema.
+Send multipart fields named `operations`, `map` and `0`. Set the variable to null in
+the operations document and map part zero with `{"0":["variables.file"]}`.
+In the resolver, require `field.context::<Upload>()` and check its variable name.
+The file is a Laravel uploaded file. Copy it to application storage before the last
+request handle is dropped.
+
+## Validate a custom scalar
+
+Use `Builder::literal` to check a literal in the document and `Builder::scalar` to
+serialize a result. Return only client-safe reasons from the literal check. Validate
+values supplied through variables in the resolver before doing any work.
+
+## Batch related records
+
+Collect the foreign keys for one page. Create a fresh `Deferred` lookup for each
+request with those keys and a callback that loads the authorized rows. The first
+lookup fetches all distinct keys together. If the client omits the related field,
+the callback never runs. Missing keys resolve to null. Scope the lookup to one
+user and selection, including any arguments that affect which rows may be read.
+Pass the lookup through `Request::context` and call `get` in the child resolver.
