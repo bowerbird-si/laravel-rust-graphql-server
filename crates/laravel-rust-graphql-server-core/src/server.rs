@@ -47,6 +47,7 @@ impl Server {
     }
     fn run(&self, mut req: Request, read_only: bool) -> Value {
         req.read_only = read_only;
+        req.http = true;
         req.root = self.root.clone();
         let mut register = None;
         if let Some(key) = req.query_id.as_deref() {
@@ -81,6 +82,11 @@ impl Server {
             if req.query.len() > 65536 || format!("{:x}", Sha256::digest(req.query.as_bytes())) != hash {
                 return apq("provided sha does not match query", "INTERNAL_SERVER_ERROR");
             }
+        }
+        if req.query.is_empty() {
+            return failure(
+                r#"GraphQL Request must include at least one of those two parameters: "query" or "queryId""#,
+            );
         }
         let result = self.schema.execute(req);
         if result.get("errors").is_none()
@@ -129,15 +135,24 @@ impl Server {
             };
         }
         if media != "application/json" {
-            return invalid();
+            if media.is_empty() {
+                return failure(r#"Missing "Content-Type" header"#);
+            }
+            return failure(&format!("Unexpected content type: {media:?}"));
         }
         let Ok(value) = serde_json::from_slice::<Value>(data) else {
             return invalid();
         };
         match value {
             Value::Array(values) => {
-                if !self.batch || values.is_empty() || values.len() > 10 {
+                if values.is_empty() || values.len() > 10 {
                     return invalid();
+                }
+                if !self.batch {
+                    return Value::Array(vec![
+                        failure("Batched queries are not supported by this server");
+                        values.len()
+                    ]);
                 }
                 let Ok(requests) = values
                     .into_iter()

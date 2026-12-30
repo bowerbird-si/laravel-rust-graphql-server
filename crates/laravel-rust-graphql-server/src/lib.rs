@@ -38,13 +38,11 @@ pub fn register(router: &mut Router, path: &str, server: Server) {
 /// Apply an allowlist to selected fields and always load the record key.
 pub fn columns(field: &Field<'_>, key: &'static str, allowed: &[(&str, &'static str)]) -> Vec<&'static str> {
     let mut columns = vec![key];
-    for selection in field.info.field_selections() {
-        for item in selection.selection_set.root_fields(field.info.document()) {
-            if let Some((_, column)) = allowed.iter().find(|(name, _)| *name == item.name.as_str())
-                && !columns.contains(column)
-            {
-                columns.push(*column)
-            }
+    for item in field.selection {
+        if let Some((_, column)) = allowed.iter().find(|(name, _)| *name == item.name())
+            && !columns.contains(column)
+        {
+            columns.push(*column)
         }
     }
     columns

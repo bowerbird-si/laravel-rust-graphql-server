@@ -12,7 +12,8 @@ use std::{
     cell::{Cell, RefCell},
     collections::{HashMap, HashSet},
 };
-use values::{quoted, suggest};
+use values::quoted;
+pub(crate) use values::suggest;
 
 /// One-based error location.
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]

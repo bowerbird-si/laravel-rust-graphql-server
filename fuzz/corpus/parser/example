@@ -1,0 +1,1 @@
+query Example { ...F } fragment F on Query { x }

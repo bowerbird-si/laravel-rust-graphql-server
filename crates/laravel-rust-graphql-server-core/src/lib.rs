@@ -2,31 +2,23 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
-mod budget;
 mod deferred;
+mod execute;
 /// GraphQL source tokens and syntax.
 pub mod language;
 /// Type definitions and input coercion.
 pub mod types;
 /// Validation of executable documents.
 pub mod validation;
+mod values;
 pub use deferred::Deferred;
-mod diagnostics;
-use diagnostics::diagnostics;
 mod server;
-use apollo_compiler::{
-    ExecutableDocument, Schema as Parsed,
-    ast::Type,
-    parser::Parser,
-    resolvers::{Execution, FieldError, ObjectValue, ResolveInfo, ResolvedValue},
-    response::{JsonMap, JsonValue},
-    validation::{DiagnosticList, Valid},
-};
+use execute::Execution;
+use language::Node;
 use serde::Deserialize;
 use serde_json::{Value, json};
 pub use server::{Server, Store};
 use std::{
-    cell::Cell,
     collections::HashMap,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::Arc,
@@ -53,6 +45,8 @@ pub struct Request {
     #[serde(skip)]
     pub(crate) read_only: bool,
     #[serde(skip)]
+    pub(crate) http: bool,
+    #[serde(skip)]
     context: Option<Arc<dyn std::any::Any + Send + Sync>>,
 }
 impl Request {
@@ -76,8 +70,12 @@ pub struct Field<'a> {
     pub parent: &'a Value,
     /// Coerced arguments.
     pub arguments: Value,
-    /// Field selections and schema information.
-    pub info: &'a ResolveInfo<'a>,
+    /// Immediate selected fields after expanding fragments.
+    pub selection: &'a [&'a Node],
+    /// Name of the containing object.
+    pub object_type: &'a str,
+    /// Name of the requested field.
+    pub name: &'a str,
     context: Option<&'a (dyn std::any::Any + Send + Sync)>,
 }
 impl Field<'_> {
@@ -106,7 +104,7 @@ impl std::fmt::Display for Error {
 }
 impl std::error::Error for Error {}
 /// GraphQL literal passed to a scalar validation callback.
-pub use apollo_compiler::ast::Value as Literal;
+pub type Literal = Node;
 type LiteralCheck = Arc<dyn Fn(&Literal) -> Result<(), String> + Send + Sync>;
 type Scalar = Arc<dyn Fn(Value) -> Result<Value, Error> + Send + Sync>;
 type Middleware = Arc<dyn Fn(&Field<'_>) -> Result<(), Error> + Send + Sync>;
@@ -116,10 +114,10 @@ const LIMIT: &str = "Request limit exceeded.";
 
 /// A validated schema with resolvers keyed by `Type.field`.
 pub struct Schema {
-    parsed: Valid<Parsed>,
+    parsed: types::Schema,
     resolvers: HashMap<String, Resolver>,
     scalars: HashMap<String, Scalar>,
-    literals: HashMap<String, LiteralCheck>,
+    promises: HashMap<String, DeferredResolver>,
     middleware: Vec<Middleware>,
     depth: usize,
     complexity: usize,
@@ -131,6 +129,8 @@ pub struct Schema {
 #[derive(Default)]
 pub struct Builder {
     source: String,
+    promises: HashMap<String, DeferredResolver>,
+    scalar_types: HashMap<String, Arc<dyn types::Scalar>>,
     resolvers: HashMap<String, Resolver>,
     scalars: HashMap<String, Scalar>,
     literals: HashMap<String, LiteralCheck>,
@@ -182,40 +182,60 @@ impl Builder {
         self.middleware.push(Arc::new(check));
         self
     }
+
+    /// Register a request-local promise factory. Sibling queries schedule before completion.
+    pub fn defer(
+        mut self,
+        key: &str,
+        f: impl Fn(Field<'_>) -> Result<Promise, Error> + Send + Sync + 'static,
+    ) -> Self {
+        self.promises.insert(key.into(), Arc::new(f));
+        self
+    }
+    /// Register all three input and output hooks of a custom scalar.
+    pub fn scalar_type(mut self, name: &str, scalar: impl types::Scalar + 'static) -> Self {
+        self.scalar_types.insert(name.into(), Arc::new(scalar));
+        self
+    }
     /// Validate all types and references.
-    pub fn build(self) -> Result<Schema, DiagnosticList> {
-        let source = if self.source.contains("@oneOf") && !self.source.contains("directive @oneOf") {
-            format!("directive @oneOf on INPUT_OBJECT\n{}", self.source)
-        } else {
-            self.source
-        };
-        let parsed = Parsed::parse_and_validate(source, "schema.graphql").map_err(|e| e.errors)?;
-        Ok(Schema {
+    pub fn build(self) -> Result<Schema, String> {
+        let parsed = types::Schema::from_sdl(&self.source)?;
+        Ok(self.from_schema(parsed))
+    }
+    /// Attach resolvers to a schema built from definitions.
+    pub fn from_schema(self, mut parsed: types::Schema) -> Schema {
+        parsed.scalars.extend(self.scalar_types);
+        for (k, v) in self.literals {
+            parsed.scalars.insert(k, Arc::new(values::Checked(v)));
+        }
+        Schema {
             parsed,
             resolvers: self.resolvers,
             scalars: self.scalars,
-            literals: self.literals,
+            promises: self.promises,
             middleware: self.middleware,
             depth: 13,
             complexity: 500,
             introspection: true,
             debug: false,
-        })
+        }
     }
 }
-
+/// A pending resolver, polled after siblings register their work.
+pub type Promise = Box<dyn FnOnce() -> Result<Value, Error> + Send>;
+type DeferredResolver = Arc<dyn Fn(Field<'_>) -> Result<Promise, Error> + Send + Sync>;
 fn failure(msg: &str) -> Value {
     json!({"errors":[{"message":msg}]})
 }
 
 impl Schema {
     /// BuildSchema::build from trusted SDL.
-    pub fn new(sdl: &str) -> Result<Self, DiagnosticList> {
+    pub fn new(sdl: &str) -> Result<Self, String> {
         Builder::default().sdl(sdl).build()
     }
     /// Print type definitions in SDL.
     pub fn sdl(&self) -> String {
-        self.parsed.to_string()
+        self.parsed.print(Default::default())
     }
     /// Set QueryDepth and QueryComplexity within the server ceilings.
     pub fn limits(mut self, depth: usize, complexity: usize) -> Self {
@@ -241,174 +261,23 @@ impl Schema {
         if r.query.len() > 65536 || r.variables.to_string().len() > 65536 {
             return failure(LIMIT);
         }
-        let mut parser = Parser::new().recursion_limit(48).token_limit(4096);
-        let doc = match parser.parse_executable(&self.parsed, r.query.clone(), "query.graphql") {
-            Ok(d) => d,
-            Err(e) => return diagnostics(self, &r.query, e.errors),
-        };
-        if let Err(e) = budget::check(self, &doc) {
-            return e;
-        }
-        let doc = match doc.validate(&self.parsed) {
-            Ok(d) => d,
-            Err(e) => return diagnostics(self, &r.query, e.errors),
-        };
-        let operation = match doc.operations.get(r.operation_name.as_deref()) {
-            Ok(op) => op,
-            Err(_) => {
-                return failure(&match r.operation_name {
-                    Some(name) => format!("Unknown operation named \"{name}\"."),
-                    None if doc.operations.iter().next().is_none() => "Must provide an operation.".into(),
-                    None => "Must provide operation name if query contains multiple operations.".into(),
-                });
-            }
-        };
-        if r.read_only && operation.operation_type != apollo_compiler::ast::OperationType::Query {
-            return failure("GET supports only query operation");
-        }
-        let vars: JsonMap = if r.variables.is_null() {
-            JsonMap::new()
-        } else {
-            match serde_json::from_value(r.variables) {
-                Ok(m) => m,
-                Err(_) => return failure("Variables must be an object."),
-            }
-        };
-        let remaining = Cell::new(10000);
-        let errors = std::cell::RefCell::new(Vec::new());
-        let root = Object {
-            schema: self,
-            context: r.context.as_deref(),
-            name: operation.selection_set.ty.to_string(),
-            value: r.root,
-            remaining: &remaining,
-            errors: &errors,
-        };
-        let result = Execution::new(&self.parsed, &doc)
-            .operation(operation)
-            .raw_variable_values(&vars)
-            .enable_schema_introspection(self.introspection)
-            .execute_sync(&root);
-        let mut response = match result {
-            Ok(res) => json!(res),
-            Err(e) => return json!({"errors":[e.to_graphql_error(&doc.sources)]}),
-        };
-        if let Some(items) = response.get_mut("errors").and_then(Value::as_array_mut) {
-            let stored = errors.borrow();
-            for item in items {
-                let index = item["message"]
-                    .as_str()
-                    .and_then(|s| s.strip_prefix("resolver error: resolver:"))
-                    .and_then(|s| s.parse::<usize>().ok());
-                if let Some(err) = index.and_then(|i| stored.get(i)) {
-                    item["message"] = json!(err.to_string());
-                    match err {
-                        Error::Client(_, ext) if ext.as_object().is_some_and(|o| !o.is_empty()) => {
-                            item["extensions"] = ext.clone()
-                        }
-                        Error::Internal(msg) if self.debug => {
-                            item["extensions"] = json!({"debugMessage":msg})
-                        }
-                        _ => {}
-                    }
-                } else if !self.debug {
-                    item["message"] = json!(INTERNAL);
-                    if let Some(obj) = item.as_object_mut() {
-                        obj.remove("extensions");
-                    }
-                }
-            }
-        }
-        if response["data"].is_null()
-            && let Some(o) = response.as_object_mut()
-        {
-            o.remove("data");
-        }
-        response
-    }
-}
 
-struct Object<'a> {
-    schema: &'a Schema,
-    context: Option<&'a (dyn std::any::Any + Send + Sync)>,
-    name: String,
-    value: Value,
-    remaining: &'a Cell<usize>,
-    errors: &'a std::cell::RefCell<Vec<Error>>,
-}
-impl Object<'_> {
-    fn record(&self, err: Error) -> FieldError {
-        let mut errors = self.errors.borrow_mut();
-        let message = format!("resolver:{}", errors.len());
-        errors.push(err);
-        FieldError { message }
-    }
-    fn charge(&self, n: usize) -> Result<(), FieldError> {
-        self.remaining
-            .set(self.remaining.get().checked_sub(n).ok_or_else(|| FieldError {
-                message: LIMIT.into(),
-            })?);
-        Ok(())
-    }
-    fn complete<'a>(&'a self, ty: &Type, value: Value) -> Result<ResolvedValue<'a>, FieldError> {
-        if value.is_null() {
-            return Ok(ResolvedValue::null());
+        if !r.variables.is_object() && !r.variables.is_null() {
+            return failure("Variables must be an object.");
         }
-        if ty.is_list() {
-            let Value::Array(values) = value else {
-                return Err(FieldError {
-                    message: INTERNAL.into(),
-                });
-            };
-            self.charge(values.len())?;
-            let values = values
-                .into_iter()
-                .map(|v| self.complete(ty.item_type(), v))
-                .collect::<Vec<_>>();
-            return Ok(ResolvedValue::List(Box::new(values.into_iter())));
-        }
-        let name = ty.inner_named_type().as_str();
-        if self.schema.parsed.types.get(name).is_some_and(|t| t.is_leaf()) {
-            let value = match self.schema.scalars.get(name) {
-                Some(f) => f(value).map_err(|e| self.record(e))?,
-                None => value,
-            };
-            let value: JsonValue = serde_json::from_value(value).map_err(|_| FieldError {
-                message: INTERNAL.into(),
-            })?;
-            return Ok(ResolvedValue::leaf(value));
-        }
-        let actual = value["__typename"].as_str().unwrap_or(name).to_owned();
-        Ok(ResolvedValue::object(Object {
-            schema: self.schema,
-            context: self.context,
-            name: actual,
-            value,
-            remaining: self.remaining,
-            errors: self.errors,
-        }))
-    }
-}
-impl ObjectValue for Object<'_> {
-    fn type_name(&self) -> &str {
-        &self.name
-    }
-    fn resolve_field<'a>(&'a self, info: &'a ResolveInfo<'a>) -> Result<ResolvedValue<'a>, FieldError> {
-        self.charge(1)?;
-        let key = format!("{}.{}", self.name, info.field_name());
-        let field = Field {
-            parent: &self.value,
-            context: self.context,
-            arguments: json!(info.arguments()),
-            info,
+        let doc = match language::parse(
+            &r.query,
+            language::Options {
+                recursion_limit: 48,
+                max_tokens: 4096,
+                ..Default::default()
+            },
+        ) {
+            Ok(doc) => doc,
+            Err(e) => {
+                return json!({"errors":[{"message":e.message,"locations":[{"line":e.line,"column":e.column}]}]});
+            }
         };
-        for check in &self.schema.middleware {
-            check(&field).map_err(|e| self.record(e))?;
-        }
-        let value = match self.schema.resolvers.get(&key) {
-            Some(resolve) => resolve(field).map_err(|e| self.record(e))?,
-            None => self.value[info.field_name()].clone(),
-        };
-        self.complete(&info.field_definition().ty, value)
+        Execution::new(self, &r, &doc).run(&doc)
     }
 }

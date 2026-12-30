@@ -41,3 +41,29 @@ fn deferred() {
         }
     }
 }
+
+#[test]
+fn sibling_schedule() {
+    for op in ["query", "mutation"] {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut builder = Builder::default().sdl("type Query { n:Int } type Mutation { n:Int }");
+        for key in ["Query.n", "Mutation.n"] {
+            let counter = calls.clone();
+            builder = builder.defer(key, move |_| {
+                counter.fetch_add(1, Ordering::Relaxed);
+                let count = counter.clone();
+                Ok(Box::new(move || Ok(json!(count.load(Ordering::Relaxed)))))
+            });
+        }
+        let schema = builder.build().unwrap();
+        let data = schema.execute(Request::new(format!("{op} {{ z:n a:n }}")));
+        assert_eq!(
+            data.to_string(),
+            if op == "query" {
+                r#"{"data":{"z":2,"a":2}}"#
+            } else {
+                r#"{"data":{"z":1,"a":2}}"#
+            }
+        );
+    }
+}

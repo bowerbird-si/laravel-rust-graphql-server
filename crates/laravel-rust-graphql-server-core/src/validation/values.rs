@@ -32,7 +32,7 @@ fn distance(a: &str, b: &str) -> usize {
     }
     y[b.len()]
 }
-pub(super) fn suggest(input: &str, opts: Vec<&str>, prefix: &str) -> String {
+pub(crate) fn suggest(input: &str, opts: Vec<&str>, prefix: &str) -> String {
     if input.len() > 256 {
         return String::new();
     }

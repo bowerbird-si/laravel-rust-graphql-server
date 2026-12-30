@@ -42,7 +42,7 @@ fn php_float(f: f64) -> String {
     let m = mantissa.trim_end_matches('0');
     format!("{m}{}E{exponent:+}", if m.ends_with('.') { "0" } else { "" })
 }
-fn safe(v: &Value) -> String {
+pub(crate) fn safe(v: &Value) -> String {
     match v {
         Value::String(s) if s.is_empty() => "(empty string)".into(),
         Value::String(s) => format!("\"{s}\""),

@@ -128,11 +128,10 @@ fn depth_and_complexity() {
 
 #[test]
 fn scalar_input() {
-    use laravel_rust_graphql_server_core::Literal;
     let schema = Builder::default()
         .sdl("scalar Key type Query {lookup(key:Key):Int}")
         .literal("Key", |v| {
-            if matches!(v, Literal::String(_)) {
+            if v.kind == "StringValue" {
                 Ok(())
             } else {
                 Err("Use a string.".into())

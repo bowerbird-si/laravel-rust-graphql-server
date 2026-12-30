@@ -1,4 +1,5 @@
 //! Type definitions translated from webonyx/graphql-php 15.54.6 (MIT).
+pub(crate) use scalar::safe;
 mod scalar;
 pub use scalar::{Builtin, Scalar};
 mod schema;
