@@ -56,13 +56,17 @@ pub struct Schema {
 impl Schema {
     /// Parse SDL and validate the resulting graph.
     pub fn from_sdl(source: &str) -> Result<Self, String> {
-        let doc = parse(source, Options::default()).map_err(|e| e.message)?;
+        let doc = crate::language::parse_schema(source).map_err(|e| e.message)?;
         Self::build_source(source, doc.children, vec![])
     }
     /// Return a new schema with the additional SDL applied.
     pub fn extend(&self, source: &str) -> Result<Self, String> {
         let mut defs = self.definitions.clone();
-        defs.extend(parse(source, Options::default()).map_err(|e| e.message)?.children);
+        defs.extend(
+            crate::language::parse_schema(source)
+                .map_err(|e| e.message)?
+                .children,
+        );
         let mut result = Self::build(defs, vec![])?;
         result.scalars.clone_from(&self.scalars);
         Ok(result)

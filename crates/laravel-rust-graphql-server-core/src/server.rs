@@ -12,6 +12,8 @@ pub trait Store: Send + Sync {
 
 /// StandardServer for one schema. Batching and persistence start disabled.
 pub struct Server {
+    max_batch_size: usize,
+    query_id_prefix: Option<String>,
     schema: Schema,
     batch: bool,
     rebing: bool,
@@ -26,6 +28,8 @@ impl Server {
     pub fn new(schema: Schema) -> Self {
         Self {
             schema,
+            max_batch_size: 10,
+            query_id_prefix: None,
             batch: false,
             rebing: false,
             store: None,
@@ -40,6 +44,10 @@ impl Server {
     /// Execute a programmatic request.
     pub fn execute(&self, request: Request) -> Value {
         self.schema.execute(request)
+    }
+    /// Execute a programmatic request on the current runtime.
+    pub async fn execute_async(&self, request: Request) -> Value {
+        self.schema.execute_async(request).await
     }
     /// Enable batches of at most ten operations.
     pub fn batch(mut self, enabled: bool) -> Self {
@@ -56,7 +64,29 @@ impl Server {
         self.root = root;
         self
     }
-    fn run(&self, mut req: Request, read_only: bool) -> Value {
+    /// Allow prefixed named documents independently of automatic hash lookup.
+    pub fn query_ids(mut self, prefix: String) -> Result<Self, String> {
+        if prefix.is_empty() {
+            return Err("Expected nonempty query ID prefix".into());
+        }
+        self.query_id_prefix = Some(prefix);
+        Ok(self)
+    }
+    /// Configure the maximum operations per batch.
+    pub fn max_batch_size(mut self, size: usize) -> Result<Self, String> {
+        if !(1..=10).contains(&size) {
+            return Err("Expected max_batch_size in 1..10".into());
+        }
+        self.max_batch_size = size;
+        Ok(self)
+    }
+    async fn run(
+        &self,
+        mut req: Request,
+        read_only: bool,
+        context: Option<Arc<dyn std::any::Any + Send + Sync>>,
+    ) -> Value {
+        req.context = context;
         req.read_only = read_only;
         req.http = true;
         req.root = self.root.clone();
@@ -68,7 +98,10 @@ impl Server {
             if !req.query.is_empty() {
                 return failure("Only one of query and queryId may be provided.");
             }
-            let Some(text) = store.get(key) else {
+            let Some(prefix) = &self.query_id_prefix else {
+                return failure("Persisted queries are not supported by this server");
+            };
+            let Some(text) = store.get(&format!("{prefix}{key}")) else {
                 return failure("PersistedQueryNotFound");
             };
             req.query = text;
@@ -99,7 +132,7 @@ impl Server {
                 r#"GraphQL Request must include at least one of those two parameters: "query" or "queryId""#,
             );
         }
-        let result = self.schema.execute(req);
+        let result = self.schema.execute_async(req).await;
         if result.get("errors").is_none()
             && let Some((store, hash, text)) = register
         {
@@ -109,11 +142,22 @@ impl Server {
     }
     /// Handle raw URL parameters for GET, or the request body for POST.
     pub fn handle(&self, method: &str, content_type: &str, data: &[u8]) -> Value {
+        futures::executor::block_on(self.handle_async(method, content_type, data, None))
+    }
+    /// Execute HTTP operations in the caller's runtime with shared request state.
+    pub async fn handle_async(
+        &self,
+        method: &str,
+        content_type: &str,
+        data: &[u8],
+        context: Option<Arc<dyn std::any::Any + Send + Sync>>,
+    ) -> Value {
         if data.len() > 262144 {
             return failure(LIMIT);
         }
         let invalid = || failure("Invalid GraphQL request.");
-        let media = content_type.split(';').next().unwrap_or("").trim();
+        let parsed = content_type.parse::<mime::Mime>().ok();
+        let media = parsed.as_ref().map_or(content_type, mime::Mime::essence_str);
         if method == "GET" || method == "POST" && media == "application/x-www-form-urlencoded" {
             let mut req = Request::default();
             for (key, value) in form_urlencoded::parse(data) {
@@ -134,14 +178,14 @@ impl Server {
                     _ => {}
                 }
             }
-            return self.run(req, method == "GET");
+            return self.run(req, method == "GET", context).await;
         }
         if method != "POST" {
             return invalid();
         }
         if media == "application/graphql" {
             return match std::str::from_utf8(data) {
-                Ok(text) => self.run(Request::new(text), false),
+                Ok(text) => self.run(Request::new(text), false, context).await,
                 Err(_) => invalid(),
             };
         }
@@ -159,7 +203,7 @@ impl Server {
         };
         match value {
             Value::Array(values) => {
-                if values.is_empty() || values.len() > 10 {
+                if values.is_empty() || values.len() > self.max_batch_size {
                     return invalid();
                 }
                 if !self.batch {
@@ -179,10 +223,14 @@ impl Server {
                 else {
                     return invalid();
                 };
-                Value::Array(requests.into_iter().map(|req| self.run(req, false)).collect())
+                let mut results = vec![];
+                for req in requests {
+                    results.push(self.run(req, false, context.clone()).await)
+                }
+                Value::Array(results)
             }
             Value::Object(_) => match serde_json::from_value(value) {
-                Ok(req) => self.run(req, false),
+                Ok(req) => self.run(req, false, context).await,
                 Err(_) => invalid(),
             },
             _ => invalid(),

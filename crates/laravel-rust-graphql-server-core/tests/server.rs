@@ -67,6 +67,7 @@ fn policy() {
     let schema = Schema::new("type Query { nested: Query x: Int }")
         .unwrap()
         .limits(2, 500)
+        .unwrap()
         .introspection(false);
     for q in [
         "{nested{nested{x}}}",
@@ -112,7 +113,8 @@ fn scalar_and_middleware() {
 fn depth_and_complexity() {
     let schema = Schema::new("type Query { node:Query id:ID }")
         .unwrap()
-        .limits(13, 2);
+        .limits(13, 2)
+        .unwrap();
     let result = schema.execute(Request::new("{node { id } id}"));
     assert_eq!(
         result["errors"][0]["message"],

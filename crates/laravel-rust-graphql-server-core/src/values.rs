@@ -29,8 +29,74 @@ pub(super) fn raw(n: &Node, vars: &Value) -> Value {
         _ => json!(n.value),
     }
 }
+pub(super) fn weight(v: &Value) -> usize {
+    1 + match v {
+        Value::Array(values) => values.iter().map(weight).sum(),
+        Value::Object(o) => o
+            .iter()
+            .map(|(key, value)| 1 + key.len() / 32 + weight(value))
+            .sum(),
+        Value::String(s) => s.len() / 32,
+        _ => 0,
+    }
+}
 impl Execution<'_> {
-    fn literal(&self, t: &Node, v: &Node, depth: usize) -> Value {
+    pub(super) fn valid_argument(&self, t: Option<&Node>, v: &Node) -> bool {
+        if v.kind == "Variable" {
+            let weight = self.costs.get(v.name()).copied().unwrap_or_default();
+            return self.charge(false, weight)
+                && !(t.is_some_and(|t| t.kind == "NonNullType") && self.vars[v.name()].is_null());
+        }
+        let mut typ = t.map(unwrap_type);
+        while let Some(list) = typ.filter(|n| n.kind == "ListType") {
+            let item = list.child("type");
+            if v.kind == "ListValue" {
+                return v.children.iter().all(|n| self.valid_argument(item, n));
+            }
+            typ = item.map(unwrap_type);
+        }
+        let def = typ.and_then(|t| self.schema.parsed.lookup(t.name()));
+        v.children.iter().all(|child| {
+            if child.kind == "ObjectField" {
+                let ty = def
+                    .and_then(|d| d.find("fields", child.name()))
+                    .and_then(|f| f.child("type"));
+                child.child("value").is_none_or(|value| {
+                    value.kind == "Variable" && self.vars.get(value.name()).is_none()
+                        || self.valid_argument(ty, value)
+                })
+            } else {
+                self.valid_argument(None, child)
+            }
+        })
+    }
+    pub(super) fn check_arguments(&self, def: &Node, field: &Node) -> Result<(), Error> {
+        for arg in field.members("arguments") {
+            let Some(v) = arg.child("value") else { continue };
+            if v.kind == "Variable" && self.vars.get(v.name()).is_none() {
+                continue;
+            }
+            let t = def.find("arguments", arg.name()).and_then(|a| a.child("type"));
+            if !self.valid_argument(t, v) {
+                let msg = if v.kind == "Variable" {
+                    format!(
+                        r#"Argument "{}" of non-null type "{}" must not be null."#,
+                        arg.name(),
+                        t.map(print).unwrap_or_default()
+                    )
+                } else {
+                    format!(r#"Argument "{}" has invalid value {}."#, arg.name(), print(v))
+                };
+                return Err(Error::Argument(
+                    msg,
+                    execute::location(if v.kind == "Variable" { field } else { v }),
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    pub(super) fn literal(&self, t: &Node, v: &Node, depth: usize) -> Value {
         if depth > 48 || !self.spend() {
             return Value::Null;
         }
@@ -143,7 +209,11 @@ impl Input<'_, '_> {
         } else {
             format!(" at \"{}{path}\"", self.key)
         };
-        let mut value = types::safe(v);
+        let mut value = if v.as_object().is_some_and(|o| o.is_empty()) {
+            "[]".into()
+        } else {
+            types::safe(v)
+        };
         if value.chars().count() > 1000 {
             value = value.chars().take(997).collect();
             value.push_str("...")
@@ -168,6 +238,15 @@ impl Input<'_, '_> {
         if t.kind == "ListType"
             && let Some(inner) = t.child("type")
         {
+            if let Some(o) = v.as_object()
+                && (0..o.len()).all(|i| o.contains_key(&i.to_string()))
+            {
+                return Value::Array(
+                    (0..o.len())
+                        .map(|i| self.coerce(inner, &o[&i.to_string()], &format!("{path}[{i}]"), depth + 1))
+                        .collect(),
+                );
+            }
             if let Some(items) = v.as_array() {
                 return Value::Array(
                     items

@@ -1,29 +1,49 @@
 //! Field collection and completion translated from ReferenceExecutor (MIT).
 use super::*;
 use std::{
-    cell::{Cell, OnceCell},
     collections::HashSet,
+    sync::{
+        Mutex, OnceLock,
+        atomic::{AtomicUsize, Ordering},
+    },
 };
 use values::{raw, unwrap_type};
 
+use futures::{
+    channel::oneshot,
+    future::{poll_fn, try_join_all},
+    stream::{FuturesUnordered, StreamExt},
+};
+use std::task::Poll;
+const BUDGET: &str = "Execution budget exceeded (execution_budget).";
+type Job = (AsyncPromise, oneshot::Sender<Result<Value, Error>>);
+fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    m.lock().unwrap_or_else(|e| e.into_inner())
+}
 pub(super) struct Execution<'a> {
     pub schema: &'a Schema,
     pub req: &'a Request,
     pub vars: Value,
+    pub costs: HashMap<String, usize>,
     pub errors: Vec<Value>,
-    remaining: Cell<usize>,
+    remaining: AtomicUsize,
+    meta_remaining: AtomicUsize,
+    output_errors: Mutex<Vec<Value>>,
+    fatal: Mutex<Option<Value>>,
+    queue: Mutex<Vec<Job>>,
     fragments: HashMap<&'a str, &'a Node>,
-    meta: OnceCell<Value>,
+    meta: OnceLock<Value>,
     mutation: bool,
 }
 struct Selection<'a> {
     field: &'a Node,
     key: &'a str,
     children: Vec<&'a Node>,
+    nodes: Vec<&'a Node>,
 }
 enum Pending {
     Ready(Value),
-    Later(Promise),
+    Later(AsyncPromise),
 }
 pub(super) fn location(n: &Node) -> Value {
     n.loc
@@ -43,22 +63,68 @@ impl<'a> Execution<'a> {
             schema,
             req,
             vars: json!({}),
+            costs: HashMap::new(),
             errors: vec![],
-            remaining: Cell::new(10000),
+            remaining: AtomicUsize::new(schema.execution_budget),
+            meta_remaining: AtomicUsize::new(1_000_000),
+            output_errors: Mutex::default(),
+            fatal: Mutex::default(),
+            queue: Mutex::default(),
             fragments: doc
                 .children
                 .iter()
                 .filter(|n| n.kind == "FragmentDefinition")
                 .map(|n| (n.name(), n))
                 .collect(),
-            meta: OnceCell::new(),
+            meta: OnceLock::new(),
             mutation: false,
         }
     }
     pub fn spend(&self) -> bool {
-        let n = self.remaining.get().saturating_sub(1);
-        self.remaining.set(n);
-        n > 0
+        self.charge(false, 1)
+    }
+    pub(super) fn charge(&self, meta: bool, cost: usize) -> bool {
+        let counter = if meta {
+            &self.meta_remaining
+        } else {
+            &self.remaining
+        };
+        let before = counter
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+                Some(n.saturating_sub(cost))
+            })
+            .unwrap_or_default();
+        before > cost
+    }
+    fn exhausted(&self) -> bool {
+        self.remaining.load(Ordering::Relaxed) == 0 || self.meta_remaining.load(Ordering::Relaxed) == 0
+    }
+    async fn drive<T>(&self, mut work: Task<'_, T>) -> T {
+        let mut running = FuturesUnordered::new();
+        poll_fn(|cx| {
+            loop {
+                if let Poll::Ready(value) = work.as_mut().poll(cx) {
+                    return Poll::Ready(value);
+                }
+                for (job, tx) in std::mem::take(&mut *lock(&self.queue)) {
+                    running.push(async move {
+                        let value = AssertUnwindSafe(job)
+                            .catch_unwind()
+                            .await
+                            .unwrap_or_else(|_| Err(Error::Internal(INTERNAL.into())));
+                        let _ = tx.send(value);
+                    });
+                }
+                let mut progress = false;
+                while let Poll::Ready(Some(())) = running.poll_next_unpin(cx) {
+                    progress = true
+                }
+                if !progress {
+                    return Poll::Pending;
+                }
+            }
+        })
+        .await
     }
     fn check(&self, op: &Node, budget: &mut [usize; 4]) -> bool {
         let mut stack = vec![(op, 1, 0, HashSet::new())];
@@ -110,7 +176,7 @@ impl<'a> Execution<'a> {
         }
         true
     }
-    pub fn run(mut self, doc: &'a Node) -> Value {
+    pub async fn run(mut self, doc: &'a Node) -> Value {
         let ops: Vec<_> = doc
             .children
             .iter()
@@ -133,12 +199,42 @@ impl<'a> Execution<'a> {
                 return failure("GET supports only query operation");
             }
         }
+        if self.schema.hooks.reject_unused {
+            let mut extra: HashSet<_> = self
+                .req
+                .variables
+                .as_object()
+                .into_iter()
+                .flat_map(|o| o.keys().map(String::as_str))
+                .collect();
+            for op in &ops {
+                for d in op.members("variableDefinitions") {
+                    if let Some(v) = d.child("variable") {
+                        extra.remove(v.name());
+                    }
+                }
+            }
+            if !extra.is_empty() {
+                let mut keys: Vec<_> = extra.into_iter().collect();
+                keys.sort();
+                return failure(&format!(
+                    "The following variables were provided but not consumed: {}",
+                    keys.join(", ")
+                ));
+            }
+        }
         let mut budget = [0; 4];
         if !ops.iter().all(|op| self.check(op, &mut budget)) {
             return failure(LIMIT);
         }
         let options = validation::Options {
             complexity: self.schema.complexity,
+            costs: self.schema.hooks.complexity.clone(),
+            inputs: if self.schema.hooks.complexity.is_empty() {
+                Value::Null
+            } else {
+                self.req.variables.clone()
+            },
             disable_introspection: !self.schema.introspection,
             variables: self
                 .req
@@ -174,19 +270,39 @@ impl<'a> Execution<'a> {
         };
         self.mutation = op.value == "mutation";
         self.variables(op);
-        if self.remaining.get() == 0 {
-            return failure(LIMIT);
+        self.costs = self
+            .vars
+            .as_object()
+            .into_iter()
+            .flatten()
+            .map(|(k, v)| (k.clone(), values::weight(v)))
+            .collect();
+        if self.exhausted() {
+            return failure(BUDGET);
         }
         if !self.errors.is_empty() {
             return json!({"errors":self.errors});
         }
-        let data = self.object(root, &self.req.root, children(op).collect(), &mut vec![]);
+        let data = self
+            .drive(self.object(root, &self.req.root, children(op).collect(), &[]))
+            .await;
+        if self.exhausted() {
+            return failure(BUDGET);
+        }
+        if let Some(err) = lock(&self.fatal).take() {
+            return err;
+        }
+        self.errors = lock(&self.output_errors).split_off(0);
         let mut out = json!({});
         if !self.errors.is_empty() {
             out["errors"] = Value::Array(self.errors)
         }
         if let Ok(v) = data {
-            out["data"] = v
+            out["data"] = if v.as_object().is_some_and(|o| o.is_empty()) {
+                json!([])
+            } else {
+                v
+            }
         }
         out
     }
@@ -200,9 +316,16 @@ impl<'a> Execution<'a> {
         for d in n.members("directives") {
             if matches!(d.name(), "skip" | "include")
                 && let Some(v) = d.find("arguments", "if").and_then(|a| a.child("value"))
-                && raw(v, &self.vars) == (d.name() == "skip")
             {
-                return false;
+                if v.kind == "Variable" && self.vars[v.name()].is_null() {
+                    *lock(&self.fatal) = Some(
+                        json!({"errors":[{"message":r#"Argument "if" of non-null type "Boolean!" must not be null."#,"locations":location(d)}]}),
+                    );
+                    return false;
+                }
+                if raw(v, &self.vars) == (d.name() == "skip") {
+                    return false;
+                }
             }
         }
         true
@@ -213,7 +336,7 @@ impl<'a> Execution<'a> {
         let mut seen = HashSet::new();
         let mut keys = HashMap::new();
         while let Some(mut f) = stack.pop() {
-            if !self.spend() {
+            if !self.charge(typ.starts_with("__") || f.name().starts_with("__"), 1) {
                 break;
             }
             if !self.included(f) {
@@ -226,9 +349,11 @@ impl<'a> Execution<'a> {
                         field: f,
                         key,
                         children: vec![],
+                        nodes: vec![],
                     });
                     fields.len() - 1
                 });
+                fields[idx].nodes.push(f);
                 fields[idx].children.extend(children(f));
                 continue;
             }
@@ -250,19 +375,30 @@ impl<'a> Execution<'a> {
         }
         fields
     }
-    fn report(&mut self, n: &Node, path: &[Value], err: Error) {
-        if self.errors.len() >= 100 {
+    fn report(&self, f: &Selection<'_>, path: &[Value], err: Error) {
+        if lock(&self.output_errors).len() >= 100 {
             return;
         }
-        let mut item = json!({"message":err.to_string(),"locations":location(n),"path":path});
+        let locations: Vec<_> = f
+            .nodes
+            .iter()
+            .filter_map(|n| location(n).get(0).cloned())
+            .collect();
+        let mut item = json!({"message":err.to_string(),"locations":locations,"path":path});
         match err {
             Error::Client(_, ext) if ext.as_object().is_some_and(|o| !o.is_empty()) => {
                 item["extensions"] = ext
             }
-            Error::Internal(msg) if self.schema.debug => item["extensions"] = json!({"debugMessage":msg}),
+            Error::Internal(msg) => {
+                self.schema.log(path, &msg);
+                if self.schema.debug {
+                    item["extensions"] = json!({"debugMessage":msg})
+                }
+            }
+            Error::Argument(_, loc) => item["locations"] = loc,
             _ => {}
         }
-        self.errors.push(item)
+        lock(&self.output_errors).push(item)
     }
     fn introspect(&self, typ: &str, parent: &Value, k: &str, args: &Value) -> Value {
         let schema = &self.meta.get_or_init(|| self.schema.parsed.introspection())["__schema"];
@@ -295,7 +431,51 @@ impl<'a> Execution<'a> {
         }
         parent[k].clone()
     }
-    fn resolve(
+    fn plan(&self, typ: &str, set: &[&'a Node]) -> QueryPlan {
+        let mut plan = QueryPlan::default();
+        self.project(&mut plan, typ, set, &[]);
+        plan
+    }
+    fn project(&self, plan: &mut QueryPlan, typ: &str, set: &[&'a Node], enclosing: &[&str]) {
+        for &field in set {
+            if !self.spend() {
+                return;
+            }
+            if !self.included(field) {
+                continue;
+            }
+            if field.kind == "Field" {
+                let child = plan.children.entry(field.name().into()).or_default();
+                child.owners.insert(typ.into());
+                child.owners.extend(enclosing.iter().map(|s| s.to_string()));
+                if field.child("selectionSet").is_some() {
+                    let next = self
+                        .schema
+                        .parsed
+                        .lookup(typ)
+                        .and_then(|d| d.find("fields", field.name()))
+                        .and_then(|d| d.child("type"))
+                        .map(Node::name)
+                        .unwrap_or_default();
+                    self.project(child, next, &children(field).collect::<Vec<_>>(), &[]);
+                }
+            } else {
+                let node = if field.kind == "FragmentSpread" {
+                    let Some(&def) = self.fragments.get(field.name()) else {
+                        continue;
+                    };
+                    def
+                } else {
+                    field
+                };
+                let next = node.child("typeCondition").map(Node::name).unwrap_or(typ);
+                let mut parents = enclosing.to_vec();
+                parents.push(typ);
+                self.project(plan, next, &children(node).collect::<Vec<_>>(), &parents)
+            }
+        }
+    }
+    async fn resolve(
         &self,
         typ: &str,
         parent: &Value,
@@ -303,17 +483,21 @@ impl<'a> Execution<'a> {
         def: Option<&Node>,
     ) -> Result<Pending, Error> {
         let k = f.field.name();
-        let mut args = def
-            .map(|d| self.args(d, f.field, "arguments", 0))
-            .unwrap_or_else(|| json!({}));
-        if k == "__type"
-            && let Some(v) = f.field.find("arguments", "name").and_then(|a| a.child("value"))
-        {
-            args["name"] = raw(v, &self.vars)
-        }
         if typ.starts_with("__") || k.starts_with("__") {
+            let mut args = json!({});
+            for arg in f.field.members("arguments") {
+                if let Some(v) = arg.child("value") {
+                    args[arg.name()] = raw(v, &self.vars)
+                }
+            }
             return Ok(Pending::Ready(self.introspect(typ, parent, k, &args)));
         }
+        if let Some(d) = def {
+            self.check_arguments(d, f.field)?
+        }
+        let args = def
+            .map(|d| self.args(d, f.field, "arguments", 0))
+            .unwrap_or_else(|| json!({}));
         let key = format!("{typ}.{k}");
         let projection: Vec<_> = self
             .collect("", f.children.clone())
@@ -321,6 +505,12 @@ impl<'a> Execution<'a> {
             .map(|s| s.field)
             .collect();
         let field = Field {
+            plan: self.plan(
+                def.and_then(|d| d.child("type"))
+                    .map(Node::name)
+                    .unwrap_or_default(),
+                &f.children,
+            ),
             parent,
             arguments: args,
             selection: &projection,
@@ -328,161 +518,195 @@ impl<'a> Execution<'a> {
             name: k,
             context: self.req.context.as_deref(),
         };
+        if self.exhausted() || lock(&self.fatal).is_some() {
+            return Err(Error::Client(BUDGET.into(), Value::Null));
+        }
+        if let Some(list) = self.schema.hooks.policies.get(&key) {
+            for policy in list {
+                if !policy(&field).await? {
+                    return Ok(Pending::Ready(Value::Null));
+                }
+            }
+        }
         for middleware in &self.schema.middleware {
-            middleware(&field)?
+            middleware(&field).await?
         }
         if let Some(factory) = self.schema.promises.get(&key) {
-            return factory(field).map(Pending::Later);
+            return factory(field).await.map(Pending::Later);
         }
         if let Some(resolver) = self.schema.resolvers.get(&key) {
-            return resolver(field).map(Pending::Ready);
+            return resolver(field).await.map(Pending::Ready);
+        }
+        if !self.charge(false, values::weight(&parent[k])) {
+            return Err(Error::Client(BUDGET.into(), Value::Null));
         }
         Ok(Pending::Ready(parent[k].clone()))
     }
-    fn object(
-        &mut self,
-        typ: &str,
-        parent: &Value,
+    fn object<'b>(
+        &'b self,
+        typ: &'b str,
+        parent: &'b Value,
         set: Vec<&'a Node>,
-        path: &mut Vec<Value>,
-    ) -> Result<Value, ()> {
-        let mut data = json!({});
-        let mut pending = vec![];
-        let fields = self.collect(typ, set);
-        if self.remaining.get() == 0 {
-            if self.errors.len() < 100 {
-                self.errors.push(json!({"message":LIMIT}))
+        path: &'b [Value],
+    ) -> Task<'b, Result<Value, ()>> {
+        Box::pin(async move {
+            let fields = self.collect(typ, set);
+            if self.exhausted() || lock(&self.fatal).is_some() {
+                return Err(());
             }
-            return Err(());
-        }
-        for f in fields {
-            let k = f.field.name();
-            if k == "__typename" {
-                data[f.key] = json!(typ);
-                continue;
-            }
-            let def = self.schema.parsed.lookup(typ).and_then(|d| d.find("fields", k));
-            let special = match k {
-                "__schema" => Some("__Schema!"),
-                "__type" => Some("__Type"),
-                _ => None,
-            }
-            .and_then(|t| language::parse_type(t, Default::default()).ok());
-            let Some(t) = def.and_then(|d| d.child("type")).or(special.as_ref()) else {
-                continue;
-            };
-            let resolved = catch_unwind(AssertUnwindSafe(|| self.resolve(typ, parent, &f, def)))
-                .unwrap_or_else(|_| Err(Error::Internal(INTERNAL.into())));
-            let key = f.key;
-            if matches!(resolved, Ok(Pending::Later(_))) && !(self.mutation && path.is_empty()) {
-                data[key] = Value::Null;
-                pending.push((f, t.clone(), resolved));
-                continue;
-            }
-            data[key] = self.finish(&f, t, resolved, path)?;
-        }
-        for (f, t, result) in pending {
-            data[f.key] = self.finish(&f, &t, result, path)?
-        }
-        Ok(data)
-    }
-    fn finish(
-        &mut self,
-        f: &Selection<'a>,
-        t: &Node,
-        result: Result<Pending, Error>,
-        path: &mut Vec<Value>,
-    ) -> Result<Value, ()> {
-        path.push(json!(f.key));
-        let result = result.and_then(|p| match p {
-            Pending::Ready(v) => Ok(v),
-            Pending::Later(promise) => catch_unwind(AssertUnwindSafe(promise))
-                .unwrap_or_else(|_| Err(Error::Internal(INTERNAL.into()))),
-        });
-        let value = match result {
-            Ok(v) => self.complete(t, v, f, path),
-            Err(err) => {
-                self.report(f.field, path, err);
-                nullable(t)
-            }
-        };
-        path.pop();
-        value
-    }
-    fn complete(
-        &mut self,
-        t: &Node,
-        v: Value,
-        f: &Selection<'a>,
-        path: &mut Vec<Value>,
-    ) -> Result<Value, ()> {
-        if !self.spend() {
-            self.report(f.field, path, Error::Client(LIMIT.into(), Value::Null));
-            return Err(());
-        }
-        if v.is_null() {
-            if t.kind == "NonNullType" {
-                self.report(
-                    f.field,
-                    path,
-                    Error::Internal("Cannot return null for non-nullable field.".into()),
-                )
-            }
-            return nullable(t);
-        }
-        let inner = unwrap_type(t);
-        if inner.kind == "ListType" {
-            if let (Value::Array(items), Some(item)) = (v, inner.child("type")) {
-                if items.len() > self.remaining.get() {
-                    self.report(f.field, path, Error::Client(LIMIT.into(), Value::Null));
-                    return nullable(t);
+            let mut data = json!({});
+            let run = |f: Selection<'a>| async move {
+                let key = f.key;
+                let k = f.field.name();
+                if k == "__typename" {
+                    return Ok((key, json!(typ)));
                 }
-                let mut out = vec![];
-                for (i, v) in items.into_iter().enumerate() {
-                    path.push(json!(i));
-                    let result = self.complete(item, v, f, path);
-                    path.pop();
-                    match result {
-                        Ok(value) => out.push(value),
-                        Err(()) => return nullable(t),
+                let def = self.schema.parsed.lookup(typ).and_then(|d| d.find("fields", k));
+                let special = match k {
+                    "__schema" => Some("__Schema!"),
+                    "__type" => Some("__Type"),
+                    _ => None,
+                }
+                .and_then(|t| language::parse_type(t, Default::default()).ok());
+                let Some(t) = def.and_then(|d| d.child("type")).or(special.as_ref()) else {
+                    return Err(());
+                };
+                let mut p = path.to_vec();
+                p.push(json!(key));
+                let result = AssertUnwindSafe(self.resolve(typ, parent, &f, def))
+                    .catch_unwind()
+                    .await
+                    .unwrap_or_else(|_| Err(Error::Internal(INTERNAL.into())));
+                let result = match result {
+                    Ok(Pending::Ready(v)) => Ok(v),
+                    Ok(Pending::Later(job)) => {
+                        let (tx, rx) = oneshot::channel();
+                        lock(&self.queue).push((job, tx));
+                        rx.await.unwrap_or_else(|_| Err(Error::Internal(INTERNAL.into())))
                     }
-                }
-                return Ok(Value::Array(out));
-            }
-            self.report(f.field, path, Error::Internal("Expected iterable.".into()));
-            return nullable(t);
-        }
-        let k = inner.name();
-        let schema = &self.schema.parsed;
-        let Some(def) = schema.lookup(k) else {
-            return nullable(t);
-        };
-        if matches!(def.value.as_str(), "type" | "interface" | "union") {
-            let typ = if def.value == "type" {
-                k
-            } else {
-                v["__typename"].as_str().unwrap_or_default()
+                    Err(err) => Err(err),
+                };
+                let value = match result {
+                    Ok(v) => {
+                        self.complete(t, v, &f, &p, typ.starts_with("__") || k.starts_with("__"))
+                            .await
+                    }
+                    Err(err) => {
+                        self.report(&f, &p, err);
+                        nullable(t)
+                    }
+                }?;
+                Ok((key, value))
             };
-            if !v.is_object() || typ.is_empty() || !self.matches(typ, k) || def.value != "type" && typ == k {
-                self.report(f.field, path, Error::Internal("Expected object.".into()));
+            if self.mutation && path.is_empty() {
+                for f in fields {
+                    let (k, v) = run(f).await?;
+                    data[k] = v
+                }
+            } else {
+                for (k, v) in try_join_all(fields.into_iter().map(run)).await? {
+                    data[k] = v
+                }
+            }
+            Ok(data)
+        })
+    }
+    fn complete<'b>(
+        &'b self,
+        t: &'b Node,
+        v: Value,
+        f: &'b Selection<'a>,
+        path: &'b [Value],
+        meta: bool,
+    ) -> Task<'b, Result<Value, ()>> {
+        Box::pin(async move {
+            if !self.charge(meta, 1) {
+                return Err(());
+            }
+            if v.is_null() {
+                if t.kind == "NonNullType" {
+                    self.report(
+                        f,
+                        path,
+                        Error::Internal("Cannot return null for non-nullable field.".into()),
+                    )
+                }
                 return nullable(t);
             }
-            return self
-                .object(typ, &v, f.children.clone(), path)
-                .or_else(|_| nullable(t));
-        }
-        let output = if let Some(serialize) = self.schema.scalars.get(k) {
-            serialize(v)
-        } else if let Some(scalar) = schema.scalars.get(k) {
-            scalar.serialize(&v).map_err(Error::Internal)
-        } else if def.value == "enum" && v.as_str().is_none_or(|s| def.find("values", s).is_none()) {
-            Err(Error::Internal("Invalid enum value.".into()))
-        } else {
-            Ok(v)
-        };
-        output.or_else(|err| {
-            self.report(f.field, path, err);
-            nullable(t)
+            let inner = unwrap_type(t);
+            if inner.kind == "ListType" {
+                if let (Value::Array(items), Some(item)) = (v, inner.child("type")) {
+                    if !self.charge(meta, items.len().saturating_mul(4)) {
+                        return Err(());
+                    }
+                    let results = try_join_all(items.into_iter().enumerate().map(|(i, v)| async move {
+                        let mut p = path.to_vec();
+                        p.push(json!(i));
+                        self.complete(item, v, f, &p, meta).await
+                    }))
+                    .await;
+                    return results.map(Value::Array).or_else(|_| nullable(t));
+                }
+                self.report(f, path, Error::Internal("Expected iterable.".into()));
+                return nullable(t);
+            }
+            let k = inner.name();
+            let schema = &self.schema.parsed;
+            let Some(def) = schema.lookup(k) else {
+                return nullable(t);
+            };
+            if matches!(def.value.as_str(), "type" | "interface" | "union") {
+                let resolved = if def.value == "type" {
+                    Some(k.to_owned())
+                } else if let Some(resolve) = self.schema.hooks.resolve_type.get(k) {
+                    resolve(&v)
+                } else {
+                    v["__typename"].as_str().map(str::to_owned).or_else(|| {
+                        schema
+                            .possible_types(k)
+                            .into_iter()
+                            .find(|key| {
+                                self.schema
+                                    .hooks
+                                    .is_type_of
+                                    .get(*key)
+                                    .is_some_and(|check| check(&v))
+                            })
+                            .map(str::to_owned)
+                    })
+                };
+                let typ = resolved.as_deref().unwrap_or_default();
+                if typ.is_empty()
+                    || !self.matches(typ, k)
+                    || def.value != "type" && typ == k
+                    || self
+                        .schema
+                        .hooks
+                        .is_type_of
+                        .get(typ)
+                        .is_some_and(|check| !check(&v))
+                {
+                    self.report(f, path, Error::Internal("Expected object.".into()));
+                    return nullable(t);
+                }
+                return self
+                    .object(typ, &v, f.children.clone(), path)
+                    .await
+                    .or_else(|_| nullable(t));
+            }
+            let output = if let Some(serialize) = self.schema.scalars.get(k) {
+                serialize(v)
+            } else if let Some(scalar) = schema.scalars.get(k) {
+                scalar.serialize(&v).map_err(Error::Internal)
+            } else if def.value == "enum" && v.as_str().is_none_or(|s| def.find("values", s).is_none()) {
+                Err(Error::Internal("Invalid enum value.".into()))
+            } else {
+                Ok(v)
+            };
+            output.or_else(|err| {
+                self.report(f, path, err);
+                nullable(t)
+            })
         })
     }
 }

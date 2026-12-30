@@ -25,4 +25,5 @@ serde = { version = "1", features = ["derive"] }
 workspace = true
 
 [dev-dependencies]
-tokio = { version = "1", features = ["macros", "rt"] }
+laravel-rust = { version = "0.7", default-features = false, features = ["database-sqlite"] }
+tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "time"] }

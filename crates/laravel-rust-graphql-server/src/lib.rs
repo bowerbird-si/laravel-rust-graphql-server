@@ -26,13 +26,7 @@ pub fn register(router: &mut Router, path: &str, server: Server) {
     let server = Arc::new(server);
     router.post(path, move |request: HttpRequest| {
         let server = server.clone();
-        async move {
-            Json(server.handle(
-                "POST",
-                request.header("content-type").unwrap_or(""),
-                request.content().map(|b| b.as_ref()).unwrap_or_default(),
-            ))
-        }
+        async move { Json(provider::serve(&server, provider::RequestContext::new(request)).await) }
     });
 }
 
@@ -138,7 +132,7 @@ pub fn upload_route(router: &mut Router, path: &str, schema: Schema) {
         let schema = schema.clone();
         async move {
             Json(match form.operation() {
-                Some(req) => schema.execute(req),
+                Some(req) => schema.execute_async(req).await,
                 None => json!({"errors":[{"message":"Invalid upload."}]}),
             })
         }

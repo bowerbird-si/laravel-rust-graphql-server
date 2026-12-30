@@ -50,10 +50,10 @@ impl<'a> Context<'a> {
         active.remove(d.name());
     }
     pub(super) fn variables(&self, d: &'a Node) {
-        let mut stack = vec![d];
+        let mut stack = std::collections::VecDeque::from([d]);
         let mut seen = HashSet::new();
         let mut uses = vec![];
-        while let Some(x) = stack.pop() {
+        while let Some(x) = stack.pop_front() {
             if !self.charge() {
                 return;
             }
@@ -64,7 +64,7 @@ impl<'a> Context<'a> {
                 if seen.insert(f.name()) {
                     self.used.borrow_mut().insert(f.name());
                     if let Some(frag) = self.fragments.get(f.name()) {
-                        stack.push(frag)
+                        stack.push_back(frag)
                     }
                 }
             }

@@ -509,7 +509,8 @@ fn read(source: &str, mut options: Options, mode: &str) -> Result<Node> {
     if options.recursion_limit == 0 || options.recursion_limit > 48 {
         options.recursion_limit = 48
     }
-    let (mut tokens, lex_error) = super::scan(source, options.max_tokens);
+    let (mut tokens, lex_error) = super::scan(source, options.max_tokens, mode == "schema");
+    let mode = if mode == "schema" { "document" } else { mode };
     tokens.retain(|t| t.kind != "Comment");
     if let Some(e) = &lex_error {
         tokens.push(Token {
@@ -549,6 +550,10 @@ fn read(source: &str, mut options: Options, mode: &str) -> Result<Node> {
         clear(&mut tree)
     }
     Ok(tree)
+}
+/// Parse trusted schema source without request size limits.
+pub fn parse_schema(source: &str) -> Result<Node> {
+    read(source, Options::default(), "schema")
 }
 /// Parse an executable document or SDL.
 pub fn parse(source: &str, options: Options) -> Result<Node> {

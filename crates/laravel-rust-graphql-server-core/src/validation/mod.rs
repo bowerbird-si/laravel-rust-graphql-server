@@ -37,6 +37,10 @@ pub type Rule = fn(&Schema, &Node) -> Vec<Error>;
 /// Rule selection and query restrictions.
 #[derive(Default)]
 pub struct Options {
+    /// Application complexity overrides by qualified field name.
+    pub costs: HashMap<String, crate::Complexity>,
+    /// Supplied variable values used in complexity callbacks.
+    pub inputs: serde_json::Value,
     /// Optional allowlist of rule names.
     pub rules: Option<HashSet<String>>,
     /// Additional application rules.
@@ -67,7 +71,7 @@ struct Context<'a> {
     uses: RefCell<HashMap<usize, Vec<Usage<'a>>>>,
     owner: Cell<usize>,
     budget: Cell<usize>,
-    compared: RefCell<HashSet<(usize, usize)>>,
+    compared: RefCell<HashMap<(usize, usize), bool>>,
 }
 fn key(n: &Node) -> usize {
     std::ptr::from_ref(n) as usize
@@ -296,6 +300,19 @@ impl<'a> Context<'a> {
                 .iter()
                 .any(|k| set.contains(k))
     }
+    fn suggest(&self, input: &str, opts: Vec<&str>, prefix: &str) -> String {
+        for opt in &opts {
+            if self.errors.borrow().len() >= 100 || self.budget.get() == 0 {
+                return String::new();
+            }
+            let cost = 1 + input.len().min(256) * opt.len().min(256) / 64;
+            self.budget.set(self.budget.get().saturating_sub(cost).max(1));
+            if !self.charge() {
+                return String::new();
+            }
+        }
+        suggest(input, opts, prefix)
+    }
     fn known(&self, t: &Node) {
         let mut n = t;
         while n.kind != "NamedType" {
@@ -308,7 +325,7 @@ impl<'a> Context<'a> {
                 format!(
                     "Unknown type \"{}\".{}",
                     n.name(),
-                    suggest(n.name(), self.schema.type_names(), "")
+                    self.suggest(n.name(), self.schema.type_names(), "")
                 ),
                 &[n],
             )
@@ -345,11 +362,16 @@ impl<'a> Context<'a> {
         }
     }
     fn selection(&self, set: Option<&'a Node>, parent: Option<&'a Node>) {
+        self.select_set(set, parent, false)
+    }
+    fn select_set(&self, set: Option<&'a Node>, parent: Option<&'a Node>, inline: bool) {
         let Some(set) = set else { return };
         if !self.charge() {
             return;
         }
-        self.conflicts(set, parent);
+        if !inline {
+            self.conflicts(set, parent);
+        }
         for f in &set.children {
             if !self.charge() {
                 return;
@@ -448,7 +470,7 @@ impl<'a> Context<'a> {
                     self.known(t)
                 }
                 self.check_directives(f, loc);
-                self.selection(f.child("selectionSet"), out)
+                self.select_set(f.child("selectionSet"), out, true)
             }
         }
     }
@@ -485,7 +507,7 @@ impl<'a> Context<'a> {
         }
         interfaces.sort_by_key(|i| std::cmp::Reverse(count[i]));
         if objects.is_empty() {
-            msg += &suggest(k, names(p, "fields"), "")
+            msg += &self.suggest(k, names(p, "fields"), "")
         } else {
             interfaces.extend(objects);
             msg += &format!(

@@ -335,10 +335,10 @@ impl Cursor<'_> {
 }
 /// Scan comments, significant tokens and EOF. Zero selects the default 4096 token budget.
 pub fn lex(source: &str, limit: usize) -> Result<Vec<Token>, SyntaxError> {
-    let (tokens, err) = scan(source, limit);
+    let (tokens, err) = scan(source, limit, false);
     err.map_or(Ok(tokens), Err)
 }
-fn scan(source: &str, limit: usize) -> (Vec<Token>, Option<SyntaxError>) {
+fn scan(source: &str, limit: usize, trusted: bool) -> (Vec<Token>, Option<SyntaxError>) {
     let limit = if limit == 0 { 4096 } else { limit.min(4096) };
     let mut c = Cursor {
         src: &[],
@@ -346,7 +346,7 @@ fn scan(source: &str, limit: usize) -> (Vec<Token>, Option<SyntaxError>) {
         line: 1,
         base: 0,
     };
-    if source.len() > 65536 {
+    if !trusted && source.len() > 65536 {
         return (vec![], Some(c.err("Request limit exceeded.")));
     }
     let chars: Vec<_> = source.chars().collect();
@@ -361,7 +361,7 @@ fn scan(source: &str, limit: usize) -> (Vec<Token>, Option<SyntaxError>) {
         let eof = t.kind == "<EOF>";
         if !eof && t.kind != "Comment" {
             count += 1;
-            if count > limit {
+            if !trusted && count > limit {
                 return (
                     tokens,
                     Some(SyntaxError {
@@ -382,7 +382,7 @@ fn scan(source: &str, limit: usize) -> (Vec<Token>, Option<SyntaxError>) {
     }
 }
 mod parser;
-pub use parser::{Node, Options, parse, parse_type, parse_value};
+pub use parser::{Node, Options, parse, parse_schema, parse_type, parse_value};
 mod printer;
 pub use printer::{Action, print, print_block_string, strip_ignored_characters, visit};
 mod depth;
@@ -440,7 +440,7 @@ pub struct Lexer {
 impl Lexer {
     /// Scan a document with a token budget.
     pub fn new(source: &str, limit: usize) -> Self {
-        let (mut tokens, err) = scan(source, limit);
+        let (mut tokens, err) = scan(source, limit, false);
         tokens.retain(|t| t.kind != "Comment");
         Self {
             tokens,
@@ -466,4 +466,97 @@ impl Lexer {
         }
         self.lookahead()
     }
+}
+
+/// Reconstruct the named properties of a PHP AST array.
+pub fn from_array(value: &serde_json::Value) -> Result<Node, String> {
+    fn build(value: &serde_json::Value, role: &'static str, depth: usize) -> Result<Node, String> {
+        if depth > 128 {
+            return Err("Invalid AST depth".into());
+        }
+        let kind = value["kind"].as_str().ok_or("Missing node kind")?;
+        let mut n = Node {
+            kind: kind.to_owned(),
+            role,
+            value: String::new(),
+            loc: None,
+            children: vec![],
+            block: value["block"] == true,
+            repeatable: value["repeatable"] == true,
+        };
+        for key in [
+            "operation",
+            "description",
+            "alias",
+            "name",
+            "variableDefinitions",
+            "variable",
+            "typeCondition",
+            "type",
+            "interfaces",
+            "arguments",
+            "defaultValue",
+            "directives",
+            "selectionSet",
+            "selections",
+            "value",
+            "values",
+            "fields",
+            "definitions",
+            "operationTypes",
+            "types",
+            "locations",
+        ] {
+            let Some(v) = value.get(key) else { continue };
+            if v.is_null() {
+                continue;
+            }
+            if let Some(list) = v.as_array() {
+                for child in list {
+                    n.children.push(build(child, key, depth + 1)?)
+                }
+            } else if v.is_object() {
+                n.children.push(build(v, key, depth + 1)?)
+            } else if matches!(key, "value" | "operation") {
+                n.value = v.as_str().map_or_else(|| v.to_string(), str::to_owned)
+            }
+        }
+        Ok(n)
+    }
+    build(value, "", 0)
+}
+/// Visitor callback used by [visit_in_parallel].
+pub type Visitor<'a> = &'a mut dyn FnMut(&mut Node, bool) -> Action;
+/// Walk once while each visitor can independently skip or stop.
+pub fn visit_in_parallel(root: Node, visitors: &mut [Visitor<'_>]) -> Option<Node> {
+    let mut skipped = vec![None; visitors.len()];
+    let mut stopped = vec![false; visitors.len()];
+    visit(root, |n, leave| {
+        let id = std::ptr::from_ref(n) as usize;
+        for (i, callback) in visitors.iter_mut().enumerate() {
+            if stopped[i] {
+                continue;
+            }
+            if skipped[i].is_some() {
+                if leave && skipped[i] == Some(id) {
+                    skipped[i] = None
+                }
+                continue;
+            }
+            match callback(n, leave) {
+                Action::Stop => stopped[i] = true,
+                Action::Skip if !leave => skipped[i] = Some(id),
+                Action::Remove => {
+                    for x in &mut skipped {
+                        if *x == Some(id) {
+                            *x = None
+                        }
+                    }
+                    return Action::Remove;
+                }
+                _ => {}
+            }
+        }
+        Action::Continue
+    })
 }

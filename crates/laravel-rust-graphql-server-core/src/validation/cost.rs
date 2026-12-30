@@ -7,7 +7,14 @@ struct Metrics {
     cycle: bool,
 }
 impl Context<'_> {
-    fn measure(&self, n: &Node, memo: &mut HashMap<usize, Metrics>, level: usize) -> Metrics {
+    fn charge_input(&self, v: &Node) -> bool {
+        if v.kind == "Variable" {
+            let weight = crate::values::weight(&self.options.inputs[v.name()]);
+            return (0..weight.div_ceil(16)).all(|_| self.charge());
+        }
+        v.children.iter().all(|n| self.charge_input(n))
+    }
+    fn measure(&self, n: &Node, memo: &mut HashMap<usize, Metrics>, level: usize, parent: &str) -> Metrics {
         if let Some(m) = memo.get(&key(n)) {
             return *m;
         }
@@ -36,13 +43,49 @@ impl Context<'_> {
                 Some(f)
             };
             let sub = target.and_then(|t| t.child("selectionSet"));
-            let mut m = sub.map(|s| self.measure(s, memo, level + 1)).unwrap_or_default();
+            let def = self
+                .schema
+                .lookup(parent)
+                .and_then(|d| d.find("fields", f.name()));
+            let next = if f.kind == "Field" {
+                def.and_then(|d| d.child("type"))
+                    .map(Node::name)
+                    .unwrap_or_default()
+            } else {
+                target
+                    .and_then(|n| n.child("typeCondition"))
+                    .map(Node::name)
+                    .unwrap_or(parent)
+            };
+            let mut m = sub
+                .map(|s| self.measure(s, memo, level + 1, next))
+                .unwrap_or_default();
             if f.kind == "Field" {
                 m.nested += usize::from(sub.is_some());
                 m.cost = if f.name() == "__schema" || self.excluded(f) {
                     0
                 } else {
-                    m.cost.saturating_add(1)
+                    if let Some(cost) = self.options.costs.get(&format!("{parent}.{}", f.name())) {
+                        let mut args = serde_json::json!({});
+                        for arg in def.into_iter().flat_map(|d| d.members("arguments")) {
+                            if let Some(v) = f
+                                .find("arguments", arg.name())
+                                .and_then(|a| a.child("value"))
+                                .or_else(|| arg.child("defaultValue"))
+                            {
+                                if !self.charge_input(v) {
+                                    return Metrics {
+                                        cost: usize::MAX,
+                                        ..Metrics::default()
+                                    };
+                                }
+                                args[arg.name()] = crate::values::raw(v, &self.options.inputs);
+                            }
+                        }
+                        cost(m.cost, &args)
+                    } else {
+                        m.cost.saturating_add(1)
+                    }
                 };
             }
             result.nested = result.nested.max(m.nested);
@@ -79,7 +122,16 @@ impl Context<'_> {
         let Some(set) = d.child("selectionSet") else {
             return;
         };
-        let m = self.measure(set, &mut HashMap::new(), 0);
+        let m = self.measure(
+            set,
+            &mut HashMap::new(),
+            0,
+            self.schema
+                .roots
+                .get(&d.value)
+                .map(String::as_str)
+                .unwrap_or_default(),
+        );
         let depth = m.nested.saturating_sub(1);
         if !complexity && limit > 0 && (depth > limit || m.cycle) {
             self.report(

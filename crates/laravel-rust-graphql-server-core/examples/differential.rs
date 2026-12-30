@@ -12,6 +12,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for key in ["Query.echo", "Mutation.echo"] {
             builder = builder.resolve(key, |f| Ok(f.arguments["filter"]["key"].clone()));
         }
+        if let Some(row) = case["row"].as_str() {
+            builder = Builder::default()
+                .sdl(case["schema"].as_str().ok_or("schema")?)
+                .policy(&format!("{row}.guarded"), |f| Ok(f.parent["allowed"] == true))
+                .resolve(&format!("{row}.guarded"), |f| Ok(f.parent["value"].clone()))
+                .defer(&format!("{row}.deferred"), |f| {
+                    let v = f.parent["value"].clone();
+                    Ok(Box::new(move || Ok(v)))
+                })
+                .resolve(&format!("{row}.echo"), |f| Ok(f.arguments["n"].clone()));
+        }
         let schema = builder.build()?;
         let mut req: Request = serde_json::from_value(case.clone())?;
         req.root = case["root"].clone();

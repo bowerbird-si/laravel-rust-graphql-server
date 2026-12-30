@@ -15,9 +15,12 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+futures = "0.3"
+tracing = "0.1"
+mime = "0.3"
 sha2 = "0.10"
 form_urlencoded = "1"
-serde_json = { version = "1", features = ["preserve_order"] }
+serde_json = { version = "1", features = ["preserve_order", "arbitrary_precision"] }
 serde = { version = "1", features = ["derive"] }
 
 [lints]

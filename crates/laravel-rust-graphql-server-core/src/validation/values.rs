@@ -118,7 +118,7 @@ impl<'a> Context<'a> {
                     if n.kind == "Directive" && self.directives.contains_key(n.name()) {
                         String::new()
                     } else {
-                        suggest(a.name(), names(def, "arguments"), "")
+                        self.suggest(a.name(), names(def, "arguments"), "")
                     }
                 ),
                 &[a],
@@ -236,7 +236,7 @@ impl<'a> Context<'a> {
                             format!(
                                 "Enum \"{key}\" cannot represent non-enum value: {}.{}",
                                 print(v),
-                                suggest(&v.value, opts, "the enum value ")
+                                self.suggest(&print(v), opts, "the enum value ")
                             ),
                             &[v],
                         )
@@ -246,19 +246,23 @@ impl<'a> Context<'a> {
                             format!(
                                 "Value \"{}\" does not exist in \"{key}\" enum.{}",
                                 v.value,
-                                suggest(&v.value, opts, "the enum value ")
+                                self.suggest(&v.value, opts, "the enum value ")
                             ),
                             &[v],
                         )
                     }
                 }
-                _ if v.kind != "ObjectValue" => invalid(),
+                _ if v.kind != "ObjectValue" => self.report(
+                    "ValuesOfCorrectType",
+                    format!(r#"Expected value of type "{key}", found {}."#, print(v)),
+                    &[v],
+                ),
                 _ => {}
             }
         }
         if v.kind == "ListValue" {
             for item in &v.children {
-                self.value(item, None, false)
+                self.value(item, if item.kind == "Variable" { t } else { None }, false)
             }
         }
         if v.kind != "ObjectValue" {
@@ -315,7 +319,7 @@ impl<'a> Context<'a> {
                     "ValuesOfCorrectType",
                     format!(
                         "Field \"{k}\" is not defined by type \"{key}\".{}",
-                        suggest(k, names(input, "fields"), "")
+                        self.suggest(k, names(input, "fields"), "")
                     ),
                     &[f],
                 )
