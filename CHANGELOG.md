@@ -10,9 +10,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
-- Multipart uploads to named schemas with mapping to list elements and input fields.
-
 - Shared batch limits, typed complexity arguments and lookahead visit counts.
 - Code-first and SDL schemas, field resolvers, request validation and Laravel routes.
 - HTTP queries, mutation execution, optional batches and persisted documents.
 - Async field resolvers, request context, field policies and deferred loading across list rows.
+- Multipart uploads to named schemas with mapping to list elements and input fields.

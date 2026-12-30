@@ -27,11 +27,40 @@ fn main() -> Result<(), String> {
 }
 ```
 
-The example checks the greeting field. Call `route(router, "default", schema)` in your Laravel routes function. It registers POST at `/graphql`.
-Send a JSON body with the query below and set the content type to `application/json`.
+## Serve it on a route
+
+`route` registers a schema on the Laravel router. The name `default` serves POST at `/graphql`.
+
+```rust
+use laravel::Application;
+use laravel_rust_graphql_server::{Builder, route};
+use serde_json::json;
+
+fn application() -> Application {
+    Application::configure()
+        .with_routing(|routing, _| {
+            routing.routes(|router| {
+                let schema = Builder::default()
+                    .object("Query", &["greeting(name: String = \"world\"): String!"])
+                    .resolve("Query.greeting", |field| {
+                        let name = field.arguments["name"].as_str().unwrap_or_default();
+                        Ok(json!(format!("Hello, {name}")))
+                    })
+                    .build()
+                    .expect("a valid schema");
+                route(router, "default", schema);
+            });
+        })
+        .create()
+}
+```
+
+Send a JSON body with the content type `application/json`:
 
 ```json
-{"query":"{ greeting }"}
+{"query":"{ greeting(name: \"Ada\") }"}
 ```
+
+The answer is `{"data":{"greeting":"Hello, Ada"}}`.
 
 Read the [cookbook](cookbook.md) to add another schema or return a field error.
